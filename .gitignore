@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.venv/
+env/
+venv/
+ENV/
+
+# AWS SAM & Cloud
+.aws-sam/
+samconfig.toml
+
+# IoT Core Certificates and Keys (CRITICAL SECURITY)
+simulator/certs/*.pem.key
+simulator/certs/*.pem.crt
+simulator/certs/*.private.key
+simulator/certs/*.public.key
+simulator/certs/*-private.pem.key
+simulator/certs/*-public.pem.key
+simulator/certs/*-certificate.pem.crt
+simulator/certs/*.pfx
+!simulator/certs/.gitkeep
+!simulator/certs/AmazonRootCA1.pem
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local databases & test logs
+*.db
+*.sqlite3
+*.log

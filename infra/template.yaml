@@ -1,0 +1,355 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  NagarKavach Infrastructure Stack
+  Smart Drainage, Streetlight Audit, and Proof-of-Fix Civic Platform
+  Region: ap-south-1 (Mumbai)
+
+Parameters:
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues: [prod, dev, staging]
+    Description: Deployment environment stage.
+  VerificationWaitSeconds:
+    Type: Number
+    Default: 10
+    Description: Duration in seconds Step Functions waits before evaluating sensor proof (10 for demo, 120 for prod).
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 256
+    Runtime: python3.11
+    Tracing: Active
+    Environment:
+      Variables:
+        AWS_REGION: !Ref AWS::Region
+        READINGS_TABLE: !Ref ReadingsTable
+        NODES_TABLE: !Ref NodesTable
+        ALERTS_TABLE: !Ref AlertsTable
+        TICKETS_TABLE: !Ref TicketsTable
+        ZONE_SCORES_TABLE: !Ref ZoneScoresTable
+        EVIDENCE_BUCKET: !Ref EvidenceBucket
+        ALERTS_SNS_TOPIC_ARN: !Ref AlertsTopic
+
+Resources:
+  # ============================================================================
+  # 1. DynamoDB Tables (On-Demand Billing)
+  # ============================================================================
+  ReadingsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nagarkavach-readings
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: node_id
+          AttributeType: S
+        - AttributeName: ts
+          AttributeType: N
+      KeySchema:
+        - AttributeName: node_id
+          KeyType: HASH
+        - AttributeName: ts
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  NodesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nagarkavach-nodes
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: node_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: node_id
+          KeyType: HASH
+
+  AlertsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nagarkavach-alerts
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: alert_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: alert_id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  TicketsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nagarkavach-tickets
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: ticket_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: ticket_id
+          KeyType: HASH
+
+  ZoneScoresTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nagarkavach-zonescores
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: zone
+          AttributeType: S
+      KeySchema:
+        - AttributeName: zone
+          KeyType: HASH
+
+  # ============================================================================
+  # 2. SNS Alert Topic & S3 Evidence Bucket
+  # ============================================================================
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: nagarkavach-alerts
+      DisplayName: NagarKavach Real-time Civic Alerts
+
+  EvidenceBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "nagarkavach-proof-of-fix-${AWS::AccountId}"
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # ============================================================================
+  # 3. HTTP API Gateway
+  # ============================================================================
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Name: nagarkavach-api
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+
+  # ============================================================================
+  # 4. Lambda Functions
+  # ============================================================================
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../lambdas
+      Handler: api.handler
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref ProofOfFixStateMachine
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ReadingsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref NodesTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AlertsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TicketsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ZoneScoresTable
+        - StepFunctionsExecutionPolicy:
+            StateMachineName: !GetAtt ProofOfFixStateMachine.Name
+        - Statement:
+            - Effect: Allow
+              Action:
+                - iot:Publish
+              Resource: "*"
+      Events:
+        ApiDefault:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+        ApiRoot:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /
+            Method: ANY
+
+  BlockageFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../lambdas
+      Handler: blockage.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ReadingsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref NodesTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AlertsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TicketsTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertsTopic.TopicName
+
+  ScoreFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../lambdas
+      Handler: score.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ReadingsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref NodesTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AlertsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ZoneScoresTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertsTopic.TopicName
+      Events:
+        ScheduledScore:
+          Type: Schedule
+          Properties:
+            Schedule: rate(2 minutes)
+            Name: nagarkavach-scoring-trigger
+            Description: Periodic EventBridge trigger for zone hazard scoring and street light audits.
+
+  ProofOfFixFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../lambdas
+      Handler: proof_of_fix.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ReadingsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref NodesTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AlertsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TicketsTable
+        - S3CrudPolicy:
+            BucketName: !Ref EvidenceBucket
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertsTopic.TopicName
+
+  # ============================================================================
+  # 5. Step Functions State Machine (Hook 3: Proof of Fix)
+  # ============================================================================
+  ProofOfFixStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: nagarkavach-proof-of-fix-workflow
+      Type: STANDARD
+      Definition:
+        Comment: "NagarKavach Proof-of-Fix Automated Civic Verification Engine"
+        StartAt: WaitForPhysicalResolution
+        States:
+          WaitForPhysicalResolution:
+            Type: Wait
+            Seconds: !Ref VerificationWaitSeconds
+            Next: AuditSensorTelemetry
+          AuditSensorTelemetry:
+            Type: Task
+            Resource: !GetAtt ProofOfFixFunction.Arn
+            Next: CheckVerificationOutcome
+          CheckVerificationOutcome:
+            Type: Choice
+            Choices:
+              - Variable: "$.status"
+                StringEquals: "PASS"
+                Next: VerifiedFixed
+            Default: ReopenedDueToIncompleteFix
+          VerifiedFixed:
+            Type: Succeed
+          ReopenedDueToIncompleteFix:
+            Type: Fail
+            Error: "VerificationFailed"
+            Cause: "Sensor telemetry failed baseline verification standards."
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ProofOfFixFunction
+
+  # ============================================================================
+  # 6. AWS IoT Core Topic Rule
+  # ============================================================================
+  IoTRuleRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: nagarkavach-iot-rule-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: iot.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: IoTRuleActionsPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                Resource: !GetAtt ReadingsTable.Arn
+              - Effect: Allow
+                Action:
+                  - lambda:InvokeFunction
+                Resource: !GetAtt BlockageFunction.Arn
+
+  IoTRulePermissionForLambda:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref BlockageFunction
+      Action: lambda:InvokeFunction
+      Principal: iot.amazonaws.com
+      SourceArn: !Sub "arn:aws:iot:${AWS::Region}:${AWS::AccountId}:rule/nagarkavach_telemetry_rule"
+
+  TelemetryTopicRule:
+    Type: AWS::IoT::TopicRule
+    Properties:
+      RuleName: nagarkavach_telemetry_rule
+      TopicRulePayload:
+        RuleDisabled: false
+        Sql: "SELECT *, timestamp()/1000 + 604800 AS expires_at FROM 'nagarkavach/+/+/telemetry'"
+        AwsIotSqlVersion: "2016-03-23"
+        Actions:
+          - DynamoDBv2:
+              RoleArn: !GetAtt IoTRuleRole.Arn
+              PutItem:
+                TableName: !Ref ReadingsTable
+          - Lambda:
+              FunctionArn: !GetAtt BlockageFunction.Arn
+
+Outputs:
+  HttpApiUrl:
+    Description: HTTP API Gateway base endpoint URL
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  ProofOfFixStateMachineArn:
+    Description: Step Functions State Machine ARN for Proof-of-Fix
+    Value: !Ref ProofOfFixStateMachine
+  EvidenceBucketName:
+    Description: S3 Bucket storing signed cryptographic verification evidence
+    Value: !Ref EvidenceBucket
+  SNSTopicArn:
+    Description: SNS Alert Topic ARN
+    Value: !Ref AlertsTopic

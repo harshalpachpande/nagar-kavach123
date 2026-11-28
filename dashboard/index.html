@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NagarKavach (नगर कवच) — Smart Civic Resilience & Safe Route Navigation</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Leaflet CSS (Local Vendor with CDN fallback) -->
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="web-app">
+    <!-- 1. Top Web Navigation Bar -->
+    <header class="main-navbar">
+      <div class="nav-brand-section">
+        <div class="logo-shield">
+          <img src="logo.png" alt="NagarKavach Logo" width="34" height="34" class="logo-img">
+        </div>
+        <div class="brand-titles">
+          <div class="brand-name">NagarKavach <span class="devanagari">नगर कवच</span></div>
+          <div class="brand-desc">Civic Resilience & Infrastructure Safety Platform · Mumbai (ap-south-1)</div>
+        </div>
+      </div>
+
+      <!-- Navigation Menu Links (Web SPA Router) -->
+      <nav class="nav-menu">
+        <button class="nav-item active" onclick="switchPage('routes')" id="nav-routes">
+          <i class="fa-solid fa-route"></i>
+          <span>Safe Route</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('grid')" id="nav-grid">
+          <i class="fa-solid fa-tower-broadcast"></i>
+          <span>Sensor Grid</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('proof')" id="nav-proof">
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span>Proof-of-Fix</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('citizen')" id="nav-citizen">
+          <i class="fa-solid fa-users"></i>
+          <span>Citizen Portal</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('analytics')" id="nav-analytics">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>City Analytics</span>
+        </button>
+      </nav>
+
+      <!-- Right Utility Controls -->
+      <div class="nav-utilities">
+        <div class="monsoon-badge" title="Monsoon Monitoring Active across Mumbai Campus">
+          <span class="pulse-dot"></span>
+          <span>Monsoon Active: 38 mm/h</span>
+        </div>
+        <div class="role-wrapper">
+          <label for="role-select">View:</label>
+          <select id="role-select" class="nav-select" onchange="setAppRole(this.value)">
+            <option value="citizen">Citizen</option>
+            <option value="engineer" selected>Municipal Engineer</option>
+            <option value="admin">Ward Admin</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openCitizenModal()">
+          <i class="fa-solid fa-bullhorn"></i> Report Issue
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. Main Page Views Container -->
+    <main class="page-container">
+      
+      <!-- ================================================================= -->
+      <!-- VIEW 1: SAFE ROUTE NAVIGATOR (Default View)                        -->
+      <!-- ================================================================= -->
+      <section class="web-view active-view" id="view-routes">
+        <div class="route-planner-layout">
+          <!-- Left Planner Sidebar -->
+          <div class="route-sidebar">
+            <div class="planner-card">
+              <div class="planner-header">
+                <h3><i class="fa-solid fa-route text-primary"></i> Risk-Aware Route Planner</h3>
+                <span class="info-tag">Hazard Avoidance Active</span>
+              </div>
+              <p class="planner-desc">Finds optimal walking or transit corridors that actively avoid waterlogged culverts, dark lanes, and active drainage blockages.</p>
+
+              <!-- Travel Mode Selector -->
+              <div class="travel-modes">
+                <button class="mode-btn active" onclick="setTravelMode('walk')">
+                  <i class="fa-solid fa-person-walking"></i> Walk
+                </button>
+                <button class="mode-btn" onclick="setTravelMode('bike')">
+                  <i class="fa-solid fa-bicycle"></i> Two-Wheeler
+                </button>
+                <button class="mode-btn" onclick="setTravelMode('emergency')">
+                  <i class="fa-solid fa-truck-medical"></i> Emergency
+                </button>
+              </div>
+
+              <!-- Route Form with Places Autocomplete & Mumbai Metropolitan Stations -->
+              <div class="planner-form">
+                <datalist id="mumbai-landmarks-list">
+                  <option value="Thane Railway Station (West)">
+                  <option value="Teen Hath Naka, Thane">
+                  <option value="Majiwada Junction, Thane">
+                  <option value="Viviana Mall / Ghodbunder, Thane">
+                  <option value="Mulund West Railway Station">
+                  <option value="Mulund Check Naka (EEH)">
+                  <option value="Bhandup Railway Station (West)">
+                  <option value="Kanjurmarg Railway Station (West)">
+                  <option value="Vikhroli Railway Station (West)">
+                  <option value="Powai - Hiranandani Gardens">
+                  <option value="IIT Bombay Main Gate (JVLR)">
+                  <option value="Powai Lake Promenade">
+                  <option value="Ghatkopar Railway & Metro Station">
+                  <option value="Andheri East Station / Metro">
+                  <option value="BKC (Bandra Kurla Complex)">
+                </datalist>
+
+                <div class="field-box">
+                  <label><i class="fa-solid fa-circle-dot origin-icon"></i> Start Point (Station / Locality)</label>
+                  <div class="field-input-row">
+                    <input type="text" id="route-start-input" list="mumbai-landmarks-list" class="planner-input" placeholder="Select or type station/locality in Thane/Mumbai..." value="Thane Railway Station (West)" onchange="handleLocationInputChange('start', this.value)">
+                    <button class="pin-picker-btn" title="Click to pick on map" onclick="enableMapPick('start')">
+                      <i class="fa-solid fa-crosshairs"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field-box">
+                  <label><i class="fa-solid fa-location-dot dest-icon"></i> Destination (Station / Locality)</label>
+                  <div class="field-input-row">
+                    <input type="text" id="route-end-input" list="mumbai-landmarks-list" class="planner-input" placeholder="Select or type station/locality..." value="Powai - IIT Main Gate (JVLR)" onchange="handleLocationInputChange('end', this.value)">
+                    <button class="pin-picker-btn" title="Click to pick on map" onclick="enableMapPick('end')">
+                      <i class="fa-solid fa-crosshairs"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Quick Regional Presets -->
+                <div class="quick-presets">
+                  <span class="preset-label">Quick Corridors:</span>
+                  <div class="preset-chips">
+                    <button class="preset-chip" onclick="applyPreset('Thane Railway Station', 'Majiwada Junction')">Thane Stn → Majiwada</button>
+                    <button class="preset-chip" onclick="applyPreset('Thane Railway Station', 'IIT Bombay')">Thane → IIT Powai</button>
+                    <button class="preset-chip" onclick="applyPreset('Kanjurmarg Railway', 'IIT Bombay')">Kanjurmarg → Powai</button>
+                    <button class="preset-chip" onclick="applyPreset('Hiranandani Gardens', 'Vikhroli Railway')">Hiranandani → Vikhroli</button>
+                    <button class="preset-chip" onclick="applyPreset('Thane Railway Station', 'Mulund Check Naka')">Thane → Mulund Naka</button>
+                    <button class="preset-chip" onclick="applyPreset('Ghatkopar Railway', 'BKC')">Ghatkopar → BKC</button>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary btn-block" onclick="calculateSafeRoute()">
+                  <i class="fa-solid fa-shield-halved"></i> Compute Safest Route
+                </button>
+              </div>
+
+              <!-- Comparison Cards -->
+              <div id="route-comparison-box" class="route-comparison-box">
+                <!-- Dynamically rendered via JS -->
+              </div>
+            </div>
+
+            <!-- Recent Flood Hazard Warnings -->
+            <div class="advisory-card">
+              <div class="advisory-head">
+                <i class="fa-solid fa-triangle-exclamation text-warn"></i>
+                <span>Monsoon Pathway Advisory</span>
+              </div>
+              <p class="advisory-text">Culvert <b>DR-014 (Lakeside Boulevard)</b> is currently under rate-of-rise observation. Rerouting via North Avenue is recommended.</p>
+            </div>
+          </div>
+
+          <!-- Right Map Canvas Viewport -->
+          <div class="route-map-viewport">
+            <div id="map-routes" class="full-map-canvas"></div>
+
+            <!-- Floating Map Actions -->
+            <div class="map-floating-bar">
+              <button class="map-action-pill" onclick="recenterMap()">
+                <i class="fa-solid fa-location-crosshairs"></i> Recenter
+              </button>
+              <button class="map-action-pill" onclick="toggleZonesLayer()" id="btn-toggle-zones">
+                <i class="fa-solid fa-layer-group"></i> Zones
+              </button>
+              <select class="map-action-pill map-provider-select" id="map-tile-select" onchange="setTileProvider(this.value)">
+                <option value="maptiler_dark" selected>MapTiler Dark (5Z2Gj...)</option>
+                <option value="maptiler_streets">MapTiler Streets (5Z2Gj...)</option>
+                <option value="carto_dark">Carto Dark (Fallback)</option>
+                <option value="osm">OpenStreetMap Standard</option>
+                <option value="carto_voyager">Carto Clean / Voyager</option>
+              </select>
+              <span class="map-action-pill map-status-pill" id="map-status-pill">
+                <i class="fa-solid fa-circle text-success"></i> <span id="map-status-text">Tiles Loading...</span>
+              </span>
+            </div>
+
+            <!-- Map Route Legend -->
+            <div class="map-clean-legend">
+              <div class="legend-entry"><span class="legend-strip green"></span> Safest Route (Clear & Lit)</div>
+              <div class="legend-entry"><span class="legend-strip amber"></span> Direct Path (Risk Corridor)</div>
+              <div class="legend-entry"><span class="legend-circle drain"></span> Drain Sensor</div>
+              <div class="legend-entry"><span class="legend-circle light"></span> Streetlight</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 2: SENSOR GRID & ZONE HAZARD MONITOR                         -->
+      <!-- ================================================================= -->
+      <section class="web-view" id="view-grid">
+        <div class="grid-page-layout">
+          <!-- Zone Score Top Summary Strip -->
+          <div class="zone-ribbon" id="zone-ribbon">
+            <!-- Dynamically populated Zone-A, B, C, D cards -->
+          </div>
+
+          <div class="grid-content-split">
+            <!-- Left: Filterable Sensor Inventory -->
+            <div class="sensor-directory">
+              <div class="directory-header">
+                <h3>Sensor Directory (25 Nodes)</h3>
+                <div class="search-filter-row">
+                  <input type="text" id="sensor-search" class="planner-input" placeholder="Search node or lane..." oninput="filterSensors()">
+                  <div class="type-toggles">
+                    <button class="filter-pill active" onclick="setSensorFilter('all')">All</button>
+                    <button class="filter-pill" onclick="setSensorFilter('drain')">Drains</button>
+                    <button class="filter-pill" onclick="setSensorFilter('light')">Lights</button>
+                  </div>
+                </div>
+              </div>
+              <div class="sensor-scroll-list" id="sensor-scroll-list">
+                <!-- Dynamically rendered rows -->
+              </div>
+
+              <!-- Admin Simulator Scenario Panel (Inside Grid View) -->
+              <div class="simulator-box" id="admin-simulator-box">
+                <div class="sim-header">
+                  <h4><i class="fa-solid fa-gamepad text-primary"></i> IoT Scenario Injection (Admin)</h4>
+                </div>
+                <div class="sim-actions-grid">
+                  <button class="btn btn-outline btn-sm text-danger" onclick="triggerScenario('DR-014', null, 'blocked')">
+                    <i class="fa-solid fa-water-ladder"></i> Clog DR-014
+                  </button>
+                  <button class="btn btn-outline btn-sm text-warn" onclick="triggerScenario(null, 'Zone-B', 'rain')">
+                    <i class="fa-solid fa-cloud-showers-heavy"></i> Monsoon Surge
+                  </button>
+                  <button class="btn btn-outline btn-sm" onclick="triggerScenario('LT-005', null, 'light_fault')">
+                    <i class="fa-regular fa-lightbulb"></i> Outage LT-005
+                  </button>
+                  <button class="btn btn-outline btn-sm text-success" onclick="triggerScenario('ALL', null, 'normal')">
+                    <i class="fa-solid fa-rotate-left"></i> Reset All
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Grid Map & Live Feed -->
+            <div class="grid-map-container">
+              <div id="map-grid" class="full-map-canvas"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 3: PROOF-OF-FIX CIVIC AUDIT BOARD (Hook 3)                   -->
+      <!-- ================================================================= -->
+      <section class="web-view" id="view-proof">
+        <div class="proof-page-layout">
+          <div class="proof-header-banner">
+            <div>
+              <h2>Proof-of-Fix Civic Verification Queue</h2>
+              <p>Municipal maintenance tickets are verified against objective sensor telemetry before closure. Fraudulent paper claims are automatically rejected.</p>
+            </div>
+            <div class="proof-stats-summary">
+              <div class="proof-stat">
+                <span class="p-num" id="stat-total-tck">0</span>
+                <span class="p-lbl">Total Work Orders</span>
+              </div>
+              <div class="proof-stat">
+                <span class="p-num text-success" id="stat-verified-tck">0</span>
+                <span class="p-lbl">Cryptographically Verified</span>
+              </div>
+              <div class="proof-stat">
+                <span class="p-num text-danger" id="stat-fraud-tck">0</span>
+                <span class="p-lbl">Fraud Attempts Caught</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Column Proof-of-Fix Kanban Board -->
+          <div class="kanban-grid">
+            <!-- Col 1: Open Issues -->
+            <div class="kanban-column">
+              <div class="col-head">
+                <span class="col-title"><i class="fa-solid fa-circle-exclamation text-primary"></i> Open Issues</span>
+                <span class="col-count" id="count-col-open">0</span>
+              </div>
+              <div class="col-cards" id="cards-open"></div>
+            </div>
+
+            <!-- Col 2: Pending Audit -->
+            <div class="kanban-column">
+              <div class="col-head">
+                <span class="col-title"><i class="fa-solid fa-clock text-warn"></i> Under Verification</span>
+                <span class="col-count" id="count-col-pending">0</span>
+              </div>
+              <div class="col-cards" id="cards-pending"></div>
+            </div>
+
+            <!-- Col 3: Verified Fixed -->
+            <div class="kanban-column">
+              <div class="col-head">
+                <span class="col-title"><i class="fa-solid fa-shield-check text-success"></i> Verified Fixed</span>
+                <span class="col-count" id="count-col-fixed">0</span>
+              </div>
+              <div class="col-cards" id="cards-fixed"></div>
+            </div>
+
+            <!-- Col 4: Reopened / Fraud -->
+            <div class="kanban-column">
+              <div class="col-head">
+                <span class="col-title"><i class="fa-solid fa-triangle-exclamation text-danger"></i> Reopened (Fraud)</span>
+                <span class="col-count" id="count-col-reopened">0</span>
+              </div>
+              <div class="col-cards" id="cards-reopened"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 4: CITIZEN SERVICES & WARD ADVISORIES                        -->
+      <!-- ================================================================= -->
+      <section class="web-view" id="view-citizen">
+        <div class="citizen-page-layout">
+          <div class="citizen-hero">
+            <h2>Public Waterlogging & Infrastructure Portal</h2>
+            <p>Report civic safety hazards directly to municipal ward engineers. Track repair audits with real physical sensor verification.</p>
+          </div>
+
+          <div class="citizen-grid">
+            <!-- Left: Report Form -->
+            <div class="citizen-card">
+              <div class="c-head">
+                <h3><i class="fa-solid fa-bullhorn text-primary"></i> Report a Civic Hazard</h3>
+                <span class="subtext">Feeds directly into the automated audit queue</span>
+              </div>
+              <form class="citizen-form" onsubmit="handleCitizenFormSubmit(event)">
+                <div class="form-group">
+                  <label>Type of Hazard</label>
+                  <select id="citizen-input-type" class="planner-input">
+                    <option value="DRAIN_CLOGGED">Stormwater Drain Blockage / Overflow</option>
+                    <option value="LIGHT_OUTAGE">Streetlight Malfunction / Dark Walkway</option>
+                    <option value="MOSQUITO_STAGNATION">Standing Water Stagnation (Mosquito Risk)</option>
+                    <option value="DEBRIS_CHOKED">Solid Waste / Silt Choking Culvert</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Location / Nearest Campus Landmark</label>
+                  <input type="text" id="citizen-input-loc" class="planner-input" placeholder="e.g. Near Lecture Hall Complex pathway" required>
+                </div>
+
+                <div class="form-group">
+                  <label>Detailed Description</label>
+                  <textarea id="citizen-input-desc" class="planner-textarea" rows="3" placeholder="Describe water level, puddle depth, or pole number..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                  <i class="fa-solid fa-paper-plane"></i> Submit Civic Report
+                </button>
+              </form>
+            </div>
+
+            <!-- Right: Ward Advisories & Emergency Helpline -->
+            <div class="citizen-card">
+              <div class="c-head">
+                <h3><i class="fa-solid fa-phone-volume text-warn"></i> Emergency Helplines & Guidelines</h3>
+              </div>
+
+              <div class="helpline-list">
+                <div class="helpline-box">
+                  <div class="h-name">BMC Disaster Management Room</div>
+                  <div class="h-number">1916</div>
+                </div>
+                <div class="helpline-box">
+                  <div class="h-name">Emergency Ambulance</div>
+                  <div class="h-number">108</div>
+                </div>
+                <div class="helpline-box">
+                  <div class="h-name">Campus Quick Response Team (QRT)</div>
+                  <div class="h-number">022-2576-1111</div>
+                </div>
+              </div>
+
+              <div class="safety-tips">
+                <h4>Monsoon Walking Safety Tips:</h4>
+                <ul>
+                  <li>Always use the <b>Safe Route Navigator</b> during heavy downpours to avoid subterranean culvert overflows.</li>
+                  <li>Do not walk through standing water near light poles or open transformers.</li>
+                  <li>Report clogged storm gutters immediately before rain starts to trigger predictive clearance.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 5: CITY IMPACT & CIVIC ACCOUNTABILITY                         -->
+      <!-- ================================================================= -->
+      <section class="web-view" id="view-analytics">
+        <div class="analytics-page-layout">
+          <div class="analytics-hero">
+            <h2>Civic Impact & Contractor Accountability</h2>
+            <p>Measurable outcomes from automated IoT rate-of-rise prediction and physical Proof-of-Fix verification.</p>
+          </div>
+
+          <div class="kpi-quad">
+            <div class="kpi-box">
+              <span class="kpi-num text-success" id="kpi-fix-rate">94.2%</span>
+              <span class="kpi-title">Verified Fix Rate</span>
+              <span class="kpi-note">Cryptographically audited repairs</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-num text-primary" id="kpi-flood-hrs">48.5h</span>
+              <span class="kpi-title">Flood Hours Averted</span>
+              <span class="kpi-note">Via Hook 1 rate-of-rise alerts</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-num" id="kpi-res-time">1.4h</span>
+              <span class="kpi-title">Avg. Resolution Speed</span>
+              <span class="kpi-note">From detection to verified fix</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-num text-warn" id="kpi-auto-caught">38</span>
+              <span class="kpi-title">Automated Outages Caught</span>
+              <span class="kpi-note">Before citizen complaints</span>
+            </div>
+          </div>
+
+          <!-- Zone Comparison Table -->
+          <div class="analytics-table-card">
+            <h3>Campus Zone Resilience Breakdown</h3>
+            <div class="table-responsive">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>Zone</th>
+                    <th>Drain Nodes</th>
+                    <th>Light Nodes</th>
+                    <th>Water Saturation</th>
+                    <th>Dark Corridors</th>
+                    <th>Composite Hazard</th>
+                    <th>Status Band</th>
+                  </tr>
+                </thead>
+                <tbody id="zone-analytics-tbody">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 3. Web Footer -->
+    <footer class="main-footer">
+      <div class="footer-left">
+        <span>NagarKavach (नगर कवच) · Smart Civic Infrastructure Platform</span>
+        <span class="divider">|</span>
+        <span>AWS ap-south-1 (Mumbai)</span>
+        <span class="divider">|</span>
+        <span class="live-status-tag"><i class="fa-solid fa-circle text-success"></i> API Gateway Online</span>
+      </div>
+      <div class="footer-right">
+        <span>Disaster Helpline: <b>1916</b></span>
+        <span class="divider">|</span>
+        <a href="#view-citizen" onclick="switchPage('citizen')" class="footer-link">Emergency Guidelines</a>
+      </div>
+    </footer>
+
+    <!-- Node Telemetry Detail Drawer -->
+    <div class="telemetry-drawer hidden" id="telemetry-drawer">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <span class="drawer-badge" id="drawer-node-type">DRAIN</span>
+          <h3 id="drawer-node-id">DR-014</h3>
+        </div>
+        <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+      </div>
+      <div class="drawer-body" id="drawer-content"></div>
+    </div>
+
+    <!-- Cryptographic Proof Evidence Modal -->
+    <div class="modal-overlay hidden" id="evidence-modal">
+      <div class="modal-box evidence-modal-box">
+        <div class="modal-head">
+          <div class="evidence-head-info">
+            <span class="crypto-tag"><i class="fa-solid fa-shield-check"></i> AWS Step Functions & SHA-256 HMAC</span>
+            <h3>Proof-of-Fix Evidence Certificate</h3>
+          </div>
+          <button class="close-x" onclick="closeEvidenceModal()">&times;</button>
+        </div>
+        <div class="modal-content-body">
+          <p class="modal-subtext">Immutable evidence bundle stored in Amazon S3 after validating sensor telemetry baseline.</p>
+          <div class="code-container">
+            <pre id="evidence-json-viewer">Loading...</pre>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="closeEvidenceModal()">Close Certificate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Citizen Report Modal -->
+    <div class="modal-overlay hidden" id="citizen-modal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3>Submit Civic Infrastructure Report</h3>
+          <button class="close-x" onclick="closeCitizenModal()">&times;</button>
+        </div>
+        <div class="modal-form">
+          <div class="form-group">
+            <label>Hazard Category</label>
+            <select id="modal-report-type" class="planner-input">
+              <option value="DRAIN_CLOGGED">Storm Drain Blocked</option>
+              <option value="LIGHT_OUTAGE">Streetlight Fault / Dark Lane</option>
+              <option value="MOSQUITO_STAGNATION">Stagnant Water Accumulation</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Location / Nearest Landmark</label>
+            <input type="text" id="modal-report-loc" class="planner-input" placeholder="e.g. Near LHC Amphitheatre" value="Central Library Walkway">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="modal-report-desc" class="planner-textarea" rows="3" placeholder="Describe the water level or broken fixture..."></textarea>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-outline" onclick="closeCitizenModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitModalReport()">Submit Report</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS (Local Vendor with CDN fallback, NO brittle SRI) -->
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script>
+    if (typeof L === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"><\/script>');
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
