@@ -23,6 +23,7 @@ When a municipal officer or contractor marks a ticket as resolved (POST /tickets
 import os
 import json
 import time
+import hmac
 import hashlib
 from decimal import Decimal
 from typing import Dict, Any
@@ -134,10 +135,15 @@ def handle_success(tickets_tbl, alerts_tbl, ticket, node_id, metrics, readings):
         "recent_telemetry_hashes": [r.get("water_cm") or r.get("lux") for r in readings]
     }
 
-    # Generate cryptographic SHA-256 evidence digest
+    # Generate cryptographic evidence SHA-256 + HMAC-SHA256 signature from PROOF_SECRET env
     raw_bytes = json.dumps(evidence_payload, sort_keys=True, cls=DecimalEncoder).encode("utf-8")
-    proof_hash = hashlib.sha256(raw_bytes).hexdigest()
-    evidence_payload["proof_hash_sha256"] = proof_hash
+    evidence_hash = hashlib.sha256(raw_bytes).hexdigest()
+    secret = os.environ["PROOF_SECRET"]
+    prev_hash = ticket.get("prev_hash", "GENESIS")
+    hmac_msg = f"{ticket_id}|{node_id}|{prev_hash}|{now_ts}|{evidence_hash}|PASS".encode("utf-8")
+    proof_hash = hmac.new(secret.encode("utf-8"), hmac_msg, hashlib.sha256).hexdigest()
+    evidence_payload["evidence_hash_sha256"] = evidence_hash
+    evidence_payload["proof_hash_hmac"] = proof_hash
 
     # 2. Store evidence in S3
     s3_key = f"evidence/evidence_{ticket_id}_{proof_hash[:12]}.json"

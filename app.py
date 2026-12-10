@@ -1,4 +1,4 @@
-"""Vercel Python WSGI entrypoint for NagarKavach dashboard and REST API."""
+"""WSGI entrypoint for NagarKavach (Vercel Python & EC2 Gunicorn behind Nginx)."""
 
 import json
 import mimetypes
@@ -11,6 +11,7 @@ from local_server import (
     DASHBOARD_DIR,
     DB,
     SECURITY_HEADERS,
+    _generate_qr_png,
     handle_api_get,
     handle_api_post,
     load_nodes,
@@ -31,7 +32,7 @@ _EXTRA_MIME_TYPES = {
 }
 
 
-def _init_state():
+def _init_state() -> None:
     """Loads nodes and seeds initial telemetry on cold start."""
     global _LAST_SIM_TS
     if not DB["nodes"]:
@@ -40,8 +41,8 @@ def _init_state():
         _LAST_SIM_TS = time.time()
 
 
-def _ensure_fresh_simulation(force: bool = False):
-    """Advances simulation lazily in serverless environments when readings are stale."""
+def _ensure_fresh_simulation(force: bool = False) -> None:
+    """Advances simulation lazily in serverless/WSGI workers when readings are stale."""
     global _LAST_SIM_TS
     with _SIM_LOCK:
         _init_state()
@@ -75,6 +76,8 @@ def _serve_static(start_response, path: str):
     rel = path.lstrip("/")
     if rel == "favicon.ico":
         rel = "logo.png"
+    elif rel in {"verify", "verify/"}:
+        rel = "index.html"
     elif rel.startswith("dashboard/"):
         rel = rel[len("dashboard/"):]
 
@@ -103,9 +106,10 @@ def _serve_static(start_response, path: str):
 
 
 def app(environ, start_response):
-    """WSGI application entrypoint for Vercel Python runtime."""
+    """WSGI application entrypoint."""
     method = environ.get("REQUEST_METHOD", "GET").upper()
     path = environ.get("PATH_INFO", "/") or "/"
+    query_string = environ.get("QUERY_STRING", "") or ""
 
     if method == "OPTIONS":
         headers = [("Content-Length", "0"), *SECURITY_HEADERS]
@@ -118,7 +122,18 @@ def app(environ, start_response):
         else:
             _init_state()
 
-        api_result = handle_api_get(path)
+        if path.startswith("/qr/"):
+            target_hash = path[len("/qr/"):].strip("/")
+            png_bytes = _generate_qr_png(f"/verify?hash={target_hash}")
+            headers = [
+                ("Content-Type", "image/png"),
+                ("Content-Length", str(len(png_bytes))),
+                *SECURITY_HEADERS,
+            ]
+            start_response(_status_line(200), headers)
+            return [png_bytes]
+
+        api_result = handle_api_get(path, query_string)
         if api_result is not None:
             return _json_response(start_response, *api_result)
         return _serve_static(start_response, path)
@@ -136,8 +151,6 @@ def app(environ, start_response):
             body = {}
 
         status, data = handle_api_post(path, body)
-        if path == "/scenario" and status == 200:
-            _ensure_fresh_simulation(force=True)
         return _json_response(start_response, status, data)
 
     return _json_response(start_response, 405, {"error": "Method not allowed"})

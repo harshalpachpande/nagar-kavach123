@@ -17,6 +17,7 @@ Logic:
 
 import os
 import time
+import uuid
 from decimal import Decimal
 try:
     import boto3
@@ -112,22 +113,27 @@ def handler(event, context):
 def auto_create_ticket(node_id: str, alert_id: str, summary: str, water_cm: float):
     """Creates a civic maintenance ticket in DynamoDB for rapid response."""
     tickets_table = dynamodb.Table(TICKETS_TABLE)
-    ticket_id = f"TCK-{int(time.time())}-{node_id}"
+    ticket_id = str(uuid.uuid4())
+    display_id = f"TKT-{ticket_id[:8].upper()}"
+    now_ts = int(time.time())
     try:
         tickets_table.put_item(
             Item={
                 "ticket_id": ticket_id,
+                "display_id": display_id,
                 "node_id": node_id,
                 "alert_id": alert_id,
                 "type": "DRAIN_UNCLOGGING",
                 "summary": summary,
                 "status": "OPEN",  # OPEN -> PENDING_VERIFICATION -> VERIFIED_FIXED / REOPENED
                 "priority": "HIGH",
-                "created_at": int(time.time()),
+                "created_at": now_ts,
+                "first_response_at": None,
+                "resolved_at": None,
                 "water_cm_at_creation": Decimal(str(round(water_cm, 2))),
-                "updated_at": int(time.time())
+                "updated_at": now_ts
             }
         )
-        print(f"[TICKET] Auto-created {ticket_id} for {node_id}")
+        print(f"[TICKET] Auto-created {display_id} ({ticket_id}) for {node_id}")
     except Exception as e:
         print(f"Error creating ticket: {e}")

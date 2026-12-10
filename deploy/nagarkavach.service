@@ -1,0 +1,21 @@
+# Systemd Unit for NagarKavach (runs as non-root user on 127.0.0.1:8000 behind Nginx)
+# Place at /etc/systemd/system/nagarkavach.service
+
+[Unit]
+Description=NagarKavach Civic Resilience Platform
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/nagarkavach
+EnvironmentFile=/opt/nagarkavach/.env
+ExecStart=/usr/bin/python3 /opt/nagarkavach/local_server.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

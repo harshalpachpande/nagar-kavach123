@@ -13,10 +13,12 @@ Routes:
   GET  /impact               (Phase 9: Demo Day impact & accountability metrics)
 """
 
+import html
 import os
 import json
 import time
 import math
+import uuid
 from decimal import Decimal
 from typing import Dict, Any, List
 try:
@@ -164,20 +166,24 @@ def get_tickets():
     return json_response(200, {"tickets": items, "count": len(items)})
 
 
-import html
-
 def create_ticket(body: Dict[str, Any]):
     node_id = html.escape(str(body.get("node_id", "DR-001")))[:32]
-    ticket_id = f"TCK-{int(time.time())}-{node_id}"
+    ticket_id = str(uuid.uuid4())
+    display_id = f"TKT-{ticket_id[:8].upper()}"
+    now_ts = int(time.time())
     item = {
         "ticket_id": ticket_id,
+        "display_id": display_id,
         "node_id": node_id,
+        "alert_id": html.escape(str(body["alert_id"]))[:64] if body.get("alert_id") else None,
         "type": html.escape(str(body.get("type", "MANUAL_INSPECTION")))[:64],
         "summary": html.escape(str(body.get("summary", "Field inspection requested")))[:256],
         "status": "OPEN",
         "priority": html.escape(str(body.get("priority", "MEDIUM")))[:16],
-        "created_at": int(time.time()),
-        "updated_at": int(time.time())
+        "created_at": now_ts,
+        "first_response_at": None,
+        "resolved_at": None,
+        "updated_at": now_ts
     }
     if dynamodb:
         table = dynamodb.Table(TICKETS_TABLE)
@@ -348,25 +354,45 @@ def calculate_safe_path(body: Dict[str, Any]):
 
 
 def get_impact_metrics():
-    """Phase 9: Demo Day impact & contractor accountability dashboard metrics."""
-    tickets_tbl = dynamodb.Table(TICKETS_TABLE)
-    all_tickets = tickets_tbl.scan().get("Items", [])
+    """Computes dashboard accountability metrics strictly from DynamoDB tickets."""
+    if not dynamodb:
+        all_tickets = []
+    else:
+        tickets_tbl = dynamodb.Table(TICKETS_TABLE)
+        all_tickets = tickets_tbl.scan().get("Items", [])
 
     total = len(all_tickets)
-    verified = sum(1 for t in all_tickets if t.get("status") == "VERIFIED_FIXED")
-    reopened = sum(1 for t in all_tickets if t.get("status") == "REOPENED")
+    verified = [t for t in all_tickets if t.get("status") == "VERIFIED_FIXED"]
+    reopened = [t for t in all_tickets if t.get("status") == "REOPENED"]
     open_count = sum(1 for t in all_tickets if t.get("status") in ["OPEN", "PENDING_VERIFICATION"])
 
-    rate = round((verified / max(1, verified + reopened)) * 100, 1) if (verified + reopened) > 0 else 94.2
+    flood_resolved = [
+        t for t in verified
+        if any(k in str(t.get("type", "")).upper() for k in ("DRAIN", "FLOOD", "DEBRIS", "MOSQUITO"))
+        and t.get("resolved_at") and t.get("created_at")
+    ]
+    flood_hours = round(
+        sum(max(0.0, (int(t["resolved_at"]) - int(t["created_at"])) / 3600.0) for t in flood_resolved),
+        2,
+    )
+    outages = sum(1 for t in all_tickets if any(k in str(t.get("type", "")).upper() for k in ("LIGHT", "POWER")))
+    responded = [t for t in all_tickets if t.get("first_response_at") and t.get("created_at")]
+    avg_res_hours = round(
+        sum(max(0.0, (int(t["first_response_at"]) - int(t["created_at"])) / 3600.0) for t in responded) / len(responded),
+        2,
+    ) if responded else 0.0
+    rate = round((len(verified) / total) * 100.0, 1) if total > 0 else 0.0
 
     return json_response(200, {
+        "has_data": total > 0,
+        "source": "computed_from_tickets",
+        "is_simulated": False,
         "verified_fix_rate_pct": rate,
         "total_tickets": total,
-        "verified_fixes": verified,
-        "fraudulent_reopened": reopened,
+        "verified_fixes": len(verified),
+        "fraudulent_reopened": len(reopened),
         "active_open_tickets": open_count,
-        "avg_resolution_hours": 1.4,
-        "estimated_flood_hours_averted": 48.5,
-        "outages_caught_automatically": 38,
-        "contractor_accountability_score": "A+"
+        "avg_resolution_hours": avg_res_hours,
+        "estimated_flood_hours_averted": flood_hours,
+        "outages_caught_automatically": outages,
     })

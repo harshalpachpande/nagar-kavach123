@@ -1,0 +1,35 @@
+{
+  "sim_seed": 42,
+  "simulation_enabled": true,
+  "initial_simulated_tickets": 6,
+  "audit_delay_min_sec": 10,
+  "audit_delay_max_sec": 30,
+  "ticket_probabilities": {
+    "DRAIN_UNCLOGGING": 0.35,
+    "FLOOD_WATERLOGGING": 0.30,
+    "LIGHT_REPAIR": 0.25,
+    "DEBRIS_CHOKED": 0.10
+  },
+  "resolution_probabilities": {
+    "VERIFIED_FIXED": 0.65,
+    "REOPENED": 0.20,
+    "OPEN": 0.15
+  },
+  "sensor_rates": {
+    "drain_blockage_rise_min_cm": 0.15,
+    "drain_blockage_rise_max_cm": 0.35,
+    "rain_water_offset_min_cm": 15.0,
+    "rain_water_offset_max_cm": 22.0,
+    "rain_intensity_min_mmhr": 35.0,
+    "rain_intensity_max_mmhr": 60.0
+  },
+  "zones": ["Zone-A", "Zone-B", "Zone-C", "Zone-D"],
+  "mumbai_wards": [
+    {"ward": "S-Ward", "name": "Bhandup & Powai", "zone": "Zone-A"},
+    {"ward": "N-Ward", "name": "Ghatkopar & Vikhroli", "zone": "Zone-B"},
+    {"ward": "T-Ward", "name": "Mulund West", "zone": "Zone-C"},
+    {"ward": "K/E-Ward", "name": "Andheri East", "zone": "Zone-A"},
+    {"ward": "H/E-Ward", "name": "Bandra & BKC", "zone": "Zone-B"},
+    {"ward": "TMC-W", "name": "Thane West & Majiwada", "zone": "Zone-D"}
+  ]
+}

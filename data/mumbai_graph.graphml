@@ -1,0 +1,890 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d_y" for="node" attr.name="y" attr.type="double" />
+  <key id="d_x" for="node" attr.name="x" attr.type="double" />
+  <key id="d_name" for="node" attr.name="name" attr.type="string" />
+  <key id="d_zone" for="node" attr.name="zone" attr.type="string" />
+  <key id="d_len" for="edge" attr.name="length" attr.type="double" />
+  <key id="d_hw" for="edge" attr.name="highway" attr.type="string" />
+  <key id="d_ename" for="edge" attr.name="name" attr.type="string" />
+  <graph id="mumbai_roads" edgedefault="directed">
+    <node id="CHURCHGATE">
+      <data key="d_y">18.9322</data>
+      <data key="d_x">72.8264</data>
+      <data key="d_name">Churchgate Station Junction</data>
+      <data key="d_zone">Zone-A</data>
+    </node>
+    <node id="DADAR_TT">
+      <data key="d_y">19.0178</data>
+      <data key="d_x">72.8478</data>
+      <data key="d_name">Dadar TT Circle</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="BANDRA_W">
+      <data key="d_y">19.0544</data>
+      <data key="d_x">72.8402</data>
+      <data key="d_name">Bandra West Station Rd</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="BKC">
+      <data key="d_y">19.0664</data>
+      <data key="d_x">72.8687</data>
+      <data key="d_name">BKC (Bandra Kurla Complex)</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="SION">
+      <data key="d_y">19.0434</data>
+      <data key="d_x">72.8634</data>
+      <data key="d_name">Sion Circle (EEH)</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="KURLA_LBS">
+      <data key="d_y">19.0726</data>
+      <data key="d_x">72.8794</data>
+      <data key="d_name">Kurla LBS Marg Junction</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="ANDHERI_E">
+      <data key="d_y">19.1197</data>
+      <data key="d_x">72.8464</data>
+      <data key="d_name">Andheri East Station / WEH</data>
+      <data key="d_zone">Zone-A</data>
+    </node>
+    <node id="MAROL">
+      <data key="d_y">19.1191</data>
+      <data key="d_x">72.8827</data>
+      <data key="d_name">Marol Naka Metro</data>
+      <data key="d_zone">Zone-A</data>
+    </node>
+    <node id="SAKI_NAKA">
+      <data key="d_y">19.1038</data>
+      <data key="d_x">72.8878</data>
+      <data key="d_name">Saki Naka Junction</data>
+      <data key="d_zone">Zone-A</data>
+    </node>
+    <node id="CHANDIVALI">
+      <data key="d_y">19.1128</data>
+      <data key="d_x">72.8985</data>
+      <data key="d_name">Chandivali Studio Rd</data>
+      <data key="d_zone">Zone-A</data>
+    </node>
+    <node id="IIT_GATE">
+      <data key="d_y">19.1245</data>
+      <data key="d_x">72.905</data>
+      <data key="d_name">IIT Bombay Main Gate (JVLR)</data>
+      <data key="d_zone">Zone-A</data>
+    </node>
+    <node id="POWAI_LIB">
+      <data key="d_y">19.1291</data>
+      <data key="d_x">72.9096</data>
+      <data key="d_name">Powai Central Library &amp; Academic Rd</data>
+      <data key="d_zone">Zone-A</data>
+    </node>
+    <node id="POWAI_LAKE">
+      <data key="d_y">19.1275</data>
+      <data key="d_x">72.9155</data>
+      <data key="d_name">Powai Lake Promenade</data>
+      <data key="d_zone">Zone-A</data>
+    </node>
+    <node id="HIRANANDANI">
+      <data key="d_y">19.1189</data>
+      <data key="d_x">72.9124</data>
+      <data key="d_name">Hiranandani Galleria, Powai</data>
+      <data key="d_zone">Zone-A</data>
+    </node>
+    <node id="POWAI_PLAZA">
+      <data key="d_y">19.1215</data>
+      <data key="d_x">72.9195</data>
+      <data key="d_name">Powai Plaza / Adi Shankaracharya Marg</data>
+      <data key="d_zone">Zone-A</data>
+    </node>
+    <node id="GHATKOPAR_STN">
+      <data key="d_y">19.0863</data>
+      <data key="d_x">72.9081</data>
+      <data key="d_name">Ghatkopar Railway &amp; Metro (LBS)</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="GHATKOPAR_EEH">
+      <data key="d_y">19.0845</data>
+      <data key="d_x">72.9185</data>
+      <data key="d_name">Ghatkopar Pant Nagar (EEH)</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="VIKHROLI_STN">
+      <data key="d_y">19.111</data>
+      <data key="d_x">72.929</data>
+      <data key="d_name">Vikhroli West Station (LBS)</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="VIKHROLI_EEH">
+      <data key="d_y">19.1095</data>
+      <data key="d_x">72.9375</data>
+      <data key="d_name">Vikhroli Godrej Junction (EEH)</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="GANDHI_NAGAR">
+      <data key="d_y">19.1265</data>
+      <data key="d_x">72.927</data>
+      <data key="d_name">Gandhi Nagar Junction (LBS Marg)</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="KANJUR_STN">
+      <data key="d_y">19.1307</data>
+      <data key="d_x">72.9298</data>
+      <data key="d_name">Kanjurmarg Station West</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="JVLR_EEH">
+      <data key="d_y">19.1325</data>
+      <data key="d_x">72.9355</data>
+      <data key="d_name">JVLR - Eastern Express Highway Flyover</data>
+      <data key="d_zone">Zone-B</data>
+    </node>
+    <node id="BHANDUP_STN">
+      <data key="d_y">19.145</data>
+      <data key="d_x">72.937</data>
+      <data key="d_name">Bhandup West Station Cross-Rd</data>
+      <data key="d_zone">Zone-C</data>
+    </node>
+    <node id="BHANDUP_WW">
+      <data key="d_y">19.151</data>
+      <data key="d_x">72.941</data>
+      <data key="d_name">LBS Marg - Bhandup Waterworks</data>
+      <data key="d_zone">Zone-C</data>
+    </node>
+    <node id="BHANDUP_EEH">
+      <data key="d_y">19.1485</data>
+      <data key="d_x">72.9495</data>
+      <data key="d_name">Bhandup Pumping Station (EEH)</data>
+      <data key="d_zone">Zone-C</data>
+    </node>
+    <node id="NAHUR_LBS">
+      <data key="d_y">19.1585</data>
+      <data key="d_x">72.9455</data>
+      <data key="d_name">Nahur LBS Marg Junction</data>
+      <data key="d_zone">Zone-C</data>
+    </node>
+    <node id="NAHUR_EEH">
+      <data key="d_y">19.156</data>
+      <data key="d_x">72.9555</data>
+      <data key="d_name">Nahur Goregaon-Mulund Link (EEH)</data>
+      <data key="d_zone">Zone-C</data>
+    </node>
+    <node id="MULUND_STN">
+      <data key="d_y">19.1726</data>
+      <data key="d_x">72.9565</data>
+      <data key="d_name">Mulund West Railway Station (LBS)</data>
+      <data key="d_zone">Zone-C</data>
+    </node>
+    <node id="MULUND_NAKA">
+      <data key="d_y">19.1745</data>
+      <data key="d_x">72.962</data>
+      <data key="d_name">Mulund Check Naka (EEH)</data>
+      <data key="d_zone">Zone-C</data>
+    </node>
+    <node id="MULUND_HILL">
+      <data key="d_y">19.1765</data>
+      <data key="d_x">72.948</data>
+      <data key="d_name">Mulund Yogi Hills / Marathon Ave</data>
+      <data key="d_zone">Zone-C</data>
+    </node>
+    <node id="TEEN_HATH">
+      <data key="d_y">19.1895</data>
+      <data key="d_x">72.9635</data>
+      <data key="d_name">Teen Hath Naka Flyover, Thane</data>
+      <data key="d_zone">Zone-D</data>
+    </node>
+    <node id="THANE_STN">
+      <data key="d_y">19.186</data>
+      <data key="d_x">72.9759</data>
+      <data key="d_name">Thane Railway Station (West)</data>
+      <data key="d_zone">Zone-D</data>
+    </node>
+    <node id="TALAO_PALI">
+      <data key="d_y">19.1935</data>
+      <data key="d_x">72.9715</data>
+      <data key="d_name">Talao Pali / Gokhale Rd, Thane</data>
+      <data key="d_zone">Zone-D</data>
+    </node>
+    <node id="CADBURY_JN">
+      <data key="d_y">19.2015</data>
+      <data key="d_x">72.969</data>
+      <data key="d_name">Cadbury Junction (EEH), Thane</data>
+      <data key="d_zone">Zone-D</data>
+    </node>
+    <node id="POKHRAN_1">
+      <data key="d_y">19.2055</data>
+      <data key="d_x">72.9595</data>
+      <data key="d_name">Pokhran Road No. 1, Thane</data>
+      <data key="d_zone">Zone-D</data>
+    </node>
+    <node id="VIVIANA">
+      <data key="d_y">19.2085</data>
+      <data key="d_x">72.9715</data>
+      <data key="d_name">Viviana Mall / Jupiter (EEH)</data>
+      <data key="d_zone">Zone-D</data>
+    </node>
+    <node id="MAJIWADA">
+      <data key="d_y">19.2183</data>
+      <data key="d_x">72.9781</data>
+      <data key="d_name">Majiwada Junction, Thane</data>
+      <data key="d_zone">Zone-D</data>
+    </node>
+    <node id="KAPURBAWDI">
+      <data key="d_y">19.2245</data>
+      <data key="d_x">72.9725</data>
+      <data key="d_name">Kapurbawdi / Ghodbunder Rd, Thane</data>
+      <data key="d_zone">Zone-D</data>
+    </node>
+    <edge id="e1" source="CHURCHGATE" target="DADAR_TT">
+      <data key="d_len">11821.5</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Dr Annie Besant Rd</data>
+    </edge>
+    <edge id="e2" source="DADAR_TT" target="CHURCHGATE">
+      <data key="d_len">11821.5</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Dr Annie Besant Rd</data>
+    </edge>
+    <edge id="e3" source="DADAR_TT" target="BANDRA_W">
+      <data key="d_len">7923.0</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">SV Road / Sea Link</data>
+    </edge>
+    <edge id="e4" source="BANDRA_W" target="DADAR_TT">
+      <data key="d_len">7923.0</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">SV Road / Sea Link</data>
+    </edge>
+    <edge id="e5" source="DADAR_TT" target="SION">
+      <data key="d_len">6125.8</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Dr Babasaheb Ambedkar Rd</data>
+    </edge>
+    <edge id="e6" source="SION" target="DADAR_TT">
+      <data key="d_len">6125.8</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Dr Babasaheb Ambedkar Rd</data>
+    </edge>
+    <edge id="e7" source="BANDRA_W" target="BKC">
+      <data key="d_len">4888.1</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">BKC Connector Rd</data>
+    </edge>
+    <edge id="e8" source="BKC" target="BANDRA_W">
+      <data key="d_len">4888.1</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">BKC Connector Rd</data>
+    </edge>
+    <edge id="e9" source="SION" target="BKC">
+      <data key="d_len">4805.6</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Sion-Bandra Link Rd</data>
+    </edge>
+    <edge id="e10" source="BKC" target="SION">
+      <data key="d_len">4805.6</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Sion-Bandra Link Rd</data>
+    </edge>
+    <edge id="e11" source="SION" target="KURLA_LBS">
+      <data key="d_len">4269.7</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg South</data>
+    </edge>
+    <edge id="e12" source="KURLA_LBS" target="SION">
+      <data key="d_len">4269.7</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg South</data>
+    </edge>
+    <edge id="e13" source="BKC" target="KURLA_LBS">
+      <data key="d_len">1941.4</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">BKC-Kurla Rd</data>
+    </edge>
+    <edge id="e14" source="KURLA_LBS" target="BKC">
+      <data key="d_len">1941.4</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">BKC-Kurla Rd</data>
+    </edge>
+    <edge id="e15" source="BKC" target="ANDHERI_E">
+      <data key="d_len">9781.8</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Western Express Highway</data>
+    </edge>
+    <edge id="e16" source="ANDHERI_E" target="BKC">
+      <data key="d_len">9781.8</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Western Express Highway</data>
+    </edge>
+    <edge id="e17" source="ANDHERI_E" target="MAROL">
+      <data key="d_len">5876.2</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Andheri-Kurla Rd</data>
+    </edge>
+    <edge id="e18" source="MAROL" target="ANDHERI_E">
+      <data key="d_len">5876.2</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Andheri-Kurla Rd</data>
+    </edge>
+    <edge id="e19" source="MAROL" target="SAKI_NAKA">
+      <data key="d_len">2031.5</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Andheri-Ghatkopar Link Rd</data>
+    </edge>
+    <edge id="e20" source="SAKI_NAKA" target="MAROL">
+      <data key="d_len">2031.5</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Andheri-Ghatkopar Link Rd</data>
+    </edge>
+    <edge id="e21" source="SAKI_NAKA" target="CHANDIVALI">
+      <data key="d_len">2941.5</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Saki Vihar Rd</data>
+    </edge>
+    <edge id="e22" source="CHANDIVALI" target="SAKI_NAKA">
+      <data key="d_len">2941.5</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Saki Vihar Rd</data>
+    </edge>
+    <edge id="e23" source="SAKI_NAKA" target="GHATKOPAR_STN">
+      <data key="d_len">3318.2</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Andheri-Ghatkopar Link Rd</data>
+    </edge>
+    <edge id="e24" source="GHATKOPAR_STN" target="SAKI_NAKA">
+      <data key="d_len">3318.2</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Andheri-Ghatkopar Link Rd</data>
+    </edge>
+    <edge id="e25" source="MAROL" target="IIT_GATE">
+      <data key="d_len">5957.5</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">JVLR West</data>
+    </edge>
+    <edge id="e26" source="IIT_GATE" target="MAROL">
+      <data key="d_len">5957.5</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">JVLR West</data>
+    </edge>
+    <edge id="e27" source="CHANDIVALI" target="IIT_GATE">
+      <data key="d_len">2269.9</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">DP Road Powai</data>
+    </edge>
+    <edge id="e28" source="IIT_GATE" target="CHANDIVALI">
+      <data key="d_len">2269.9</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">DP Road Powai</data>
+    </edge>
+    <edge id="e29" source="CHANDIVALI" target="HIRANANDANI">
+      <data key="d_len">2399.6</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Central Ave Hiranandani</data>
+    </edge>
+    <edge id="e30" source="HIRANANDANI" target="CHANDIVALI">
+      <data key="d_len">2399.6</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Central Ave Hiranandani</data>
+    </edge>
+    <edge id="e31" source="IIT_GATE" target="POWAI_LIB">
+      <data key="d_len">2417.1</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">IIT Academic Rd</data>
+    </edge>
+    <edge id="e32" source="POWAI_LIB" target="IIT_GATE">
+      <data key="d_len">2417.1</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">IIT Academic Rd</data>
+    </edge>
+    <edge id="e33" source="IIT_GATE" target="HIRANANDANI">
+      <data key="d_len">1300.7</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Adi Shankaracharya Marg</data>
+    </edge>
+    <edge id="e34" source="HIRANANDANI" target="IIT_GATE">
+      <data key="d_len">1300.7</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Adi Shankaracharya Marg</data>
+    </edge>
+    <edge id="e35" source="POWAI_LIB" target="POWAI_LAKE">
+      <data key="d_len">1038.2</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Powai Lake Promenade</data>
+    </edge>
+    <edge id="e36" source="POWAI_LAKE" target="POWAI_LIB">
+      <data key="d_len">1038.2</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Powai Lake Promenade</data>
+    </edge>
+    <edge id="e37" source="HIRANANDANI" target="POWAI_LAKE">
+      <data key="d_len">1551.6</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">High Street Powai</data>
+    </edge>
+    <edge id="e38" source="POWAI_LAKE" target="HIRANANDANI">
+      <data key="d_len">1551.6</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">High Street Powai</data>
+    </edge>
+    <edge id="e39" source="HIRANANDANI" target="POWAI_PLAZA">
+      <data key="d_len">985.9</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">JVLR Powai Plaza</data>
+    </edge>
+    <edge id="e40" source="POWAI_PLAZA" target="HIRANANDANI">
+      <data key="d_len">985.9</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">JVLR Powai Plaza</data>
+    </edge>
+    <edge id="e41" source="POWAI_LAKE" target="POWAI_PLAZA">
+      <data key="d_len">1075.3</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Lakeview Connector</data>
+    </edge>
+    <edge id="e42" source="POWAI_PLAZA" target="POWAI_LAKE">
+      <data key="d_len">1075.3</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Lakeview Connector</data>
+    </edge>
+    <edge id="e43" source="POWAI_PLAZA" target="GANDHI_NAGAR">
+      <data key="d_len">3148.7</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">JVLR Eastbound</data>
+    </edge>
+    <edge id="e44" source="GANDHI_NAGAR" target="POWAI_PLAZA">
+      <data key="d_len">3148.7</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">JVLR Eastbound</data>
+    </edge>
+    <edge id="e45" source="POWAI_LAKE" target="GANDHI_NAGAR">
+      <data key="d_len">2337.6</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">IITB-Kanjur Link</data>
+    </edge>
+    <edge id="e46" source="GANDHI_NAGAR" target="POWAI_LAKE">
+      <data key="d_len">2337.6</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">IITB-Kanjur Link</data>
+    </edge>
+    <edge id="e47" source="KURLA_LBS" target="GHATKOPAR_STN">
+      <data key="d_len">4634.3</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Ghatkopar</data>
+    </edge>
+    <edge id="e48" source="GHATKOPAR_STN" target="KURLA_LBS">
+      <data key="d_len">4634.3</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Ghatkopar</data>
+    </edge>
+    <edge id="e49" source="KURLA_LBS" target="GHATKOPAR_EEH">
+      <data key="d_len">6248.3</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Santacruz-Chembur / EEH</data>
+    </edge>
+    <edge id="e50" source="GHATKOPAR_EEH" target="KURLA_LBS">
+      <data key="d_len">6248.3</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Santacruz-Chembur / EEH</data>
+    </edge>
+    <edge id="e51" source="GHATKOPAR_STN" target="GHATKOPAR_EEH">
+      <data key="d_len">2269.8</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">MG Road Ghatkopar</data>
+    </edge>
+    <edge id="e52" source="GHATKOPAR_EEH" target="GHATKOPAR_STN">
+      <data key="d_len">2269.8</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">MG Road Ghatkopar</data>
+    </edge>
+    <edge id="e53" source="GHATKOPAR_STN" target="VIKHROLI_STN">
+      <data key="d_len">4769.8</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Vikhroli</data>
+    </edge>
+    <edge id="e54" source="VIKHROLI_STN" target="GHATKOPAR_STN">
+      <data key="d_len">4769.8</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Vikhroli</data>
+    </edge>
+    <edge id="e55" source="GHATKOPAR_EEH" target="VIKHROLI_EEH">
+      <data key="d_len">4545.6</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e56" source="VIKHROLI_EEH" target="GHATKOPAR_EEH">
+      <data key="d_len">4545.6</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e57" source="VIKHROLI_STN" target="VIKHROLI_EEH">
+      <data key="d_len">1490.1</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Vikhroli Station Rd</data>
+    </edge>
+    <edge id="e58" source="VIKHROLI_EEH" target="VIKHROLI_STN">
+      <data key="d_len">1490.1</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Vikhroli Station Rd</data>
+    </edge>
+    <edge id="e59" source="VIKHROLI_STN" target="HIRANANDANI">
+      <data key="d_len">4956.0</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Kailash Complex Rd</data>
+    </edge>
+    <edge id="e60" source="HIRANANDANI" target="VIKHROLI_STN">
+      <data key="d_len">4956.0</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Kailash Complex Rd</data>
+    </edge>
+    <edge id="e61" source="VIKHROLI_STN" target="GANDHI_NAGAR">
+      <data key="d_len">3742.3</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Gandhi Nagar</data>
+    </edge>
+    <edge id="e62" source="GANDHI_NAGAR" target="VIKHROLI_STN">
+      <data key="d_len">3742.3</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Gandhi Nagar</data>
+    </edge>
+    <edge id="e63" source="VIKHROLI_EEH" target="JVLR_EEH">
+      <data key="d_len">4467.8</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e64" source="JVLR_EEH" target="VIKHROLI_EEH">
+      <data key="d_len">4467.8</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e65" source="GANDHI_NAGAR" target="KANJUR_STN">
+      <data key="d_len">2022.6</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Kanjurmarg</data>
+    </edge>
+    <edge id="e66" source="KANJUR_STN" target="GANDHI_NAGAR">
+      <data key="d_len">2022.6</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Kanjurmarg</data>
+    </edge>
+    <edge id="e67" source="GANDHI_NAGAR" target="JVLR_EEH">
+      <data key="d_len">2243.4</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">JVLR Flyover Approach</data>
+    </edge>
+    <edge id="e68" source="JVLR_EEH" target="GANDHI_NAGAR">
+      <data key="d_len">2243.4</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">JVLR Flyover Approach</data>
+    </edge>
+    <edge id="e69" source="KANJUR_STN" target="JVLR_EEH">
+      <data key="d_len">1016.8</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Kanjur Station East Rd</data>
+    </edge>
+    <edge id="e70" source="JVLR_EEH" target="KANJUR_STN">
+      <data key="d_len">1016.8</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Kanjur Station East Rd</data>
+    </edge>
+    <edge id="e71" source="KANJUR_STN" target="BHANDUP_STN">
+      <data key="d_len">4485.2</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Bhandup</data>
+    </edge>
+    <edge id="e72" source="BHANDUP_STN" target="KANJUR_STN">
+      <data key="d_len">4485.2</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Bhandup</data>
+    </edge>
+    <edge id="e73" source="JVLR_EEH" target="BHANDUP_EEH">
+      <data key="d_len">3360.4</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e74" source="BHANDUP_EEH" target="JVLR_EEH">
+      <data key="d_len">3360.4</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e75" source="BHANDUP_STN" target="BHANDUP_WW">
+      <data key="d_len">1726.4</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Waterworks</data>
+    </edge>
+    <edge id="e76" source="BHANDUP_WW" target="BHANDUP_STN">
+      <data key="d_len">1726.4</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Waterworks</data>
+    </edge>
+    <edge id="e77" source="BHANDUP_STN" target="BHANDUP_EEH">
+      <data key="d_len">5043.5</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Bhandup Pumping Rd</data>
+    </edge>
+    <edge id="e78" source="BHANDUP_EEH" target="BHANDUP_STN">
+      <data key="d_len">5043.5</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Bhandup Pumping Rd</data>
+    </edge>
+    <edge id="e79" source="BHANDUP_WW" target="NAHUR_LBS">
+      <data key="d_len">1599.9</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Nahur</data>
+    </edge>
+    <edge id="e80" source="NAHUR_LBS" target="BHANDUP_WW">
+      <data key="d_len">1599.9</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Nahur</data>
+    </edge>
+    <edge id="e81" source="BHANDUP_WW" target="BHANDUP_EEH">
+      <data key="d_len">3654.2</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Sonapur Cross Rd</data>
+    </edge>
+    <edge id="e82" source="BHANDUP_EEH" target="BHANDUP_WW">
+      <data key="d_len">3654.2</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Sonapur Cross Rd</data>
+    </edge>
+    <edge id="e83" source="BHANDUP_EEH" target="NAHUR_EEH">
+      <data key="d_len">2222.4</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e84" source="NAHUR_EEH" target="BHANDUP_EEH">
+      <data key="d_len">2222.4</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e85" source="NAHUR_LBS" target="NAHUR_EEH">
+      <data key="d_len">2104.2</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Goregaon-Mulund Link Rd</data>
+    </edge>
+    <edge id="e86" source="NAHUR_EEH" target="NAHUR_LBS">
+      <data key="d_len">2104.2</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Goregaon-Mulund Link Rd</data>
+    </edge>
+    <edge id="e87" source="NAHUR_LBS" target="MULUND_STN">
+      <data key="d_len">2618.5</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Mulund</data>
+    </edge>
+    <edge id="e88" source="MULUND_STN" target="NAHUR_LBS">
+      <data key="d_len">2618.5</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Mulund</data>
+    </edge>
+    <edge id="e89" source="NAHUR_LBS" target="MULUND_HILL">
+      <data key="d_len">3479.6</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Marathon Ave Mulund</data>
+    </edge>
+    <edge id="e90" source="MULUND_HILL" target="NAHUR_LBS">
+      <data key="d_len">3479.6</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Marathon Ave Mulund</data>
+    </edge>
+    <edge id="e91" source="NAHUR_EEH" target="MULUND_NAKA">
+      <data key="d_len">3294.8</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e92" source="MULUND_NAKA" target="NAHUR_EEH">
+      <data key="d_len">3294.8</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e93" source="MULUND_HILL" target="MULUND_STN">
+      <data key="d_len">1129.5</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">SL Road Mulund West</data>
+    </edge>
+    <edge id="e94" source="MULUND_STN" target="MULUND_HILL">
+      <data key="d_len">1129.5</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">SL Road Mulund West</data>
+    </edge>
+    <edge id="e95" source="MULUND_STN" target="MULUND_NAKA">
+      <data key="d_len">1286.3</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Mulund Check Naka Rd</data>
+    </edge>
+    <edge id="e96" source="MULUND_NAKA" target="MULUND_STN">
+      <data key="d_len">1286.3</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Mulund Check Naka Rd</data>
+    </edge>
+    <edge id="e97" source="MULUND_HILL" target="TEEN_HATH">
+      <data key="d_len">4297.7</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Lal Bahadur Shastri Ext</data>
+    </edge>
+    <edge id="e98" source="TEEN_HATH" target="MULUND_HILL">
+      <data key="d_len">4297.7</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Lal Bahadur Shastri Ext</data>
+    </edge>
+    <edge id="e99" source="MULUND_STN" target="TEEN_HATH">
+      <data key="d_len">4408.5</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Mulund-Thane</data>
+    </edge>
+    <edge id="e100" source="TEEN_HATH" target="MULUND_STN">
+      <data key="d_len">4408.5</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">LBS Marg Mulund-Thane</data>
+    </edge>
+    <edge id="e101" source="MULUND_NAKA" target="TEEN_HATH">
+      <data key="d_len">5399.5</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e102" source="TEEN_HATH" target="MULUND_NAKA">
+      <data key="d_len">5399.5</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e103" source="MULUND_NAKA" target="THANE_STN">
+      <data key="d_len">4859.2</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Kopri Bridge / Station Rd</data>
+    </edge>
+    <edge id="e104" source="THANE_STN" target="MULUND_NAKA">
+      <data key="d_len">4859.2</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Kopri Bridge / Station Rd</data>
+    </edge>
+    <edge id="e105" source="TEEN_HATH" target="THANE_STN">
+      <data key="d_len">4476.5</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Gokhale Rd / Station Rd</data>
+    </edge>
+    <edge id="e106" source="THANE_STN" target="TEEN_HATH">
+      <data key="d_len">4476.5</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Gokhale Rd / Station Rd</data>
+    </edge>
+    <edge id="e107" source="TEEN_HATH" target="TALAO_PALI">
+      <data key="d_len">3873.2</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Dr Moose Rd</data>
+    </edge>
+    <edge id="e108" source="TALAO_PALI" target="TEEN_HATH">
+      <data key="d_len">3873.2</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Dr Moose Rd</data>
+    </edge>
+    <edge id="e109" source="TEEN_HATH" target="CADBURY_JN">
+      <data key="d_len">5000.4</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e110" source="CADBURY_JN" target="TEEN_HATH">
+      <data key="d_len">5000.4</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e111" source="TEEN_HATH" target="POKHRAN_1">
+      <data key="d_len">7074.0</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Nitin Company / Pokhran Rd 1</data>
+    </edge>
+    <edge id="e112" source="POKHRAN_1" target="TEEN_HATH">
+      <data key="d_len">7074.0</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Nitin Company / Pokhran Rd 1</data>
+    </edge>
+    <edge id="e113" source="THANE_STN" target="TALAO_PALI">
+      <data key="d_len">1729.1</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Station-Talao Pali Rd</data>
+    </edge>
+    <edge id="e114" source="TALAO_PALI" target="THANE_STN">
+      <data key="d_len">1729.1</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Station-Talao Pali Rd</data>
+    </edge>
+    <edge id="e115" source="TALAO_PALI" target="CADBURY_JN">
+      <data key="d_len">1439.8</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Almeida Rd</data>
+    </edge>
+    <edge id="e116" source="CADBURY_JN" target="TALAO_PALI">
+      <data key="d_len">1439.8</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Almeida Rd</data>
+    </edge>
+    <edge id="e117" source="TALAO_PALI" target="MAJIWADA">
+      <data key="d_len">3770.3</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Rambhau Mhalgi Marg</data>
+    </edge>
+    <edge id="e118" source="MAJIWADA" target="TALAO_PALI">
+      <data key="d_len">3770.3</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Rambhau Mhalgi Marg</data>
+    </edge>
+    <edge id="e119" source="CADBURY_JN" target="VIVIANA">
+      <data key="d_len">1338.4</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e120" source="VIVIANA" target="CADBURY_JN">
+      <data key="d_len">1338.4</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e121" source="CADBURY_JN" target="POKHRAN_1">
+      <data key="d_len">2438.6</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Pokhran Cross Rd</data>
+    </edge>
+    <edge id="e122" source="POKHRAN_1" target="CADBURY_JN">
+      <data key="d_len">2438.6</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Pokhran Cross Rd</data>
+    </edge>
+    <edge id="e123" source="POKHRAN_1" target="VIVIANA">
+      <data key="d_len">2603.0</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Pokhran Rd No 2</data>
+    </edge>
+    <edge id="e124" source="VIVIANA" target="POKHRAN_1">
+      <data key="d_len">2603.0</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Pokhran Rd No 2</data>
+    </edge>
+    <edge id="e125" source="POKHRAN_1" target="KAPURBAWDI">
+      <data key="d_len">4401.9</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Pokhran-Kapurbawdi Rd</data>
+    </edge>
+    <edge id="e126" source="KAPURBAWDI" target="POKHRAN_1">
+      <data key="d_len">4401.9</data>
+      <data key="d_hw">secondary</data>
+      <data key="d_ename">Pokhran-Kapurbawdi Rd</data>
+    </edge>
+    <edge id="e127" source="VIVIANA" target="MAJIWADA">
+      <data key="d_len">2889.6</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e128" source="MAJIWADA" target="VIVIANA">
+      <data key="d_len">2889.6</data>
+      <data key="d_hw">trunk</data>
+      <data key="d_ename">Eastern Express Highway</data>
+    </edge>
+    <edge id="e129" source="MAJIWADA" target="KAPURBAWDI">
+      <data key="d_len">1459.7</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Ghodbunder Road</data>
+    </edge>
+    <edge id="e130" source="KAPURBAWDI" target="MAJIWADA">
+      <data key="d_len">1459.7</data>
+      <data key="d_hw">primary</data>
+      <data key="d_ename">Ghodbunder Road</data>
+    </edge>
+  </graph>
+</graphml>
