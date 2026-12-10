@@ -29,41 +29,73 @@ nagarkavach/
 │   ├── simulate.py         # Multi-threaded MQTT mTLS simulator with live scenario injection
 │   └── certs/              # Local device certificates directory (.gitignored)
 ├── dashboard/
-│   ├── index.html          # Responsive civic command center UI with MapLibre GL
-│   ├── style.css           # Modern dark-theme glassmorphism styling
-│   └── app.js              # Live polling, zone overlays, route visualization & scenario triggers
+│   ├── index.html          # Responsive civic command center UI with Leaflet & /verify view
+│   ├── style.css           # Modern dark-theme styling
+│   └── app.js              # Strict CSP-compliant client, 2s polling, countdowns & search
+├── data/
+│   └── mumbai_graph.graphml # Cached Mumbai road network for Dijkstra routing
+├── deploy/
+│   ├── nginx.conf          # Production Port 80 -> 127.0.0.1:8000 reverse proxy
+│   └── nagarkavach.service # Non-root systemd service unit
 ├── docs/
 │   ├── architecture.md     # Full architectural diagrams, contracts & formulas
 │   ├── build_summary.md    # Service selection justifications for Round 1 submission
 │   └── demo_script.md      # 3-minute video presentation script
-├── local_server.py         # Zero-dependency local development & demo server
+├── simulation_config.json  # Externalized probabilities, wards, and simulation seed
+├── .env.example            # Example environment config (PORT=8000, PROOF_SECRET, SIM_SEED)
+├── app.py                  # WSGI entrypoint (Vercel / Gunicorn)
+├── graph_router.py         # Mumbai GraphML loader, weighted Dijkstra & bounded search
+├── local_server.py         # Local dev server (port 8000) & thread-safe simulation engine
 ├── requirements.txt        # Python package dependencies
-├── .gitignore              # Ignores sensitive certs, keys, caches, and logs
+├── .gitignore              # Ignores .env, sensitive certs, keys, caches, and logs
 └── README.md
 ```
 
 ---
 
-## 🚀 Quick Start (Local Demo in 10 Seconds)
+## 🚀 Quick Start (Local vs Production)
 
-You can launch and interact with the complete system locally with **zero cloud setup required**:
+- **Local Dev:** `http://localhost:8000` (`PORT=8000` in `.env`)
+- **Production (EC2):** `http://<EC2-IP>/` (Port 80 via Nginx reverse proxy → `127.0.0.1:8000`, non-root app)
 
+### Local Setup
 ```bash
 # 1. Navigate to the project directory
 cd C:\Users\Harshal\.gemini\antigravity\scratch\nagarkavach
 
-# 2. Start the local command center & simulation engine
+# 2. Configure environment variables (.env is gitignored)
+copy .env.example .env
+# Generate a strong PROOF_SECRET (e.g., python -c "import secrets; print(secrets.token_hex(32))")
+
+# 3. Start the local server on port 8000
 python local_server.py
 ```
 
-Open your browser to: **[http://localhost:8000](http://localhost:8000)**
+Open your browser to **[http://localhost:8000](http://localhost:8000)** (or **[http://localhost:8000/verify](http://localhost:8000/verify)** for public proof verification).
+
+### EC2 Production Deployment (Port 80 via Nginx)
+1. Copy the repository to `/opt/nagarkavach` and create `/opt/nagarkavach/.env` with `PORT=8000` and a generated `PROOF_SECRET` (never stored in code).
+2. Install Nginx (`sudo apt install -y nginx`), copy [deploy/nginx.conf](deploy/nginx.conf) to `/etc/nginx/sites-available/nagarkavach`, enable it, and reload Nginx:
+   ```bash
+   sudo cp deploy/nginx.conf /etc/nginx/sites-available/nagarkavach
+   sudo ln -sf /etc/nginx/sites-available/nagarkavach /etc/nginx/sites-enabled/nagarkavach
+   sudo rm -f /etc/nginx/sites-enabled/default
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+3. Install [deploy/nagarkavach.service](deploy/nagarkavach.service) so the app runs as non-root `www-data` on `127.0.0.1:8000`:
+   ```bash
+   sudo cp deploy/nagarkavach.service /etc/systemd/system/nagarkavach.service
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now nagarkavach
+   ```
+   Access the site at **`http://<EC2-IP>/`** (Port 80, no `:8000` needed).
 
 ### What you can test immediately:
-1. **Live Map:** Interactive MapLibre GL visualization of 25 nodes across IIT Bombay campus.
-2. **Hook 1 (Blockage Detection):** Click `Block Drain (DR-014)` in the scenario launcher. Watch the water rate of rise climb ~1.2 cm/min. An alert and auto-ticket will fire before overflow height!
-3. **Hook 2 (Zone Hazard Scoring):** Click `Dark Outage (LT-005)` or `Monsoon Surge (Zone-B)`. Watch the composite hazard score update live (`35·Water + 25·Blockage + 20·Dark + 10·Mosquito + 10·Rain`).
-4. **Hook 3 (Proof-of-Fix):** Click `Contractor Mark Fixed` on an open ticket. Test `Fraudulent Fix` (system catches elevated water and flags fraud) vs `Legitimate Fix` (system verifies baseline, hashes evidence with SHA-256, and archives proof).
-5. **Phase 8 (Safe Path Finder):** Click `Compute Safest & Shortest Paths` to see risk-aware dynamic pedestrian routing.
+1. **Pending Audit Countdown:** Click `Mark Fixed` on an open ticket — it enters **Pending Audit** for 10–30s with a live countdown and spinner, then moves to **Verified Fixed** or **Reopened** via background `threading.Timer`.
+2. **Real Mumbai Graph Routing:** Block a drain (e.g., `DR-010`) or submit a flood ticket; Dijkstra (`weight = length * (1 + hazard_penalty)`) automatically detours around the blocked road (`penalty = 999`).
+3. **Computed Impact & Simulation Config:** All KPIs on **City Analytics** are computed from ticket records; simulation parameters live in `simulation_config.json` with a `SIMULATED DATA` badge.
+4. **Public HMAC Chain Verification (`/verify`):** Paste any `proof_hash` or scan a certificate QR code at `/verify` to verify the entire preceding HMAC-SHA256 chain.
+5. **Mumbai-Bounded Search:** Start/Destination inputs query `GET /search?q=...&limit=10` filtered to Mumbai's bounding box (`Lat 18.89..19.32, Lon 72.77..72.99`).
 
 ---
 
@@ -112,15 +144,18 @@ Upload the contents of `dashboard/` to your public S3 hosting bucket or configur
 | `GET` | `/zones` | Retrieves composite zone hazard scores, bands, and breakdowns |
 | `GET` | `/tickets` | Retrieves all maintenance tickets across Kanban states |
 | `POST` | `/tickets` | Creates a new civic maintenance ticket |
-| `POST` | `/tickets/{id}/close` | Contractor reports issue resolved; triggers **Step Functions Proof-of-Fix audit** |
+| `POST` | `/tickets/{id}/close` | Marks resolved → enters `PENDING_VERIFICATION` (10–30s timer audit) |
 | `POST` | `/scenario` | Injects physical conditions (`blocked`, `rain`, `light_fault`, `fix_real`, `fix_fake`) |
-| `POST` | `/routes` | Phase 8 Safe Path Finder: evaluates shortest vs safest pedestrian paths |
-| `GET` | `/impact` | Phase 9 Civic Impact metrics (verified fix rate, flood hours averted) |
+| `POST` | `/routes` | Weighted Dijkstra on cached Mumbai GraphML (`shortest_route` vs `safest_route`) |
+| `GET` | `/impact` | Computed impact metrics from tickets (`computed_from_tickets`) |
+| `GET` | `/verify/{hash}` | Public HMAC-SHA256 proof & full chain integrity verification |
+| `GET` | `/search?q=...&limit=10` | Mumbai-bounded location search (default `10`, max `20`, 5-min cache) |
 
 ---
 
 ## 🔒 Security & Best Practices
+- **Hardened CSP:** `default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'` with explicit tile/font allowlists (no `*` wildcard and no `'unsafe-eval'`).
+- **HMAC-SHA256 Chained Proofs:** Proofs are signed using `os.environ["PROOF_SECRET"]` (never stored in code) and chained via `prev_hash`.
 - **X.509 Mutual TLS (mTLS):** Every IoT node authenticates with its own private certificate.
 - **Least-Privilege Policies:** Devices can only publish to their specific topic `nagarkavach/*/{ThingName}/telemetry`.
-- **Cryptographic Proofs:** Tickets closed via Proof-of-Fix receive a verifiable SHA-256 HMAC digest recorded in DynamoDB and Amazon S3.
-- **Secrets & Certs Isolation:** Certificates are strictly excluded from version control via `.gitignore`.
+- **Secrets & Certs Isolation:** `.env` and device certificates are strictly excluded from version control via `.gitignore`.
