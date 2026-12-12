@@ -38,6 +38,7 @@ let polylineSafe = null;
 let polylineDirect = null;
 let markerOrigin = null;
 let markerDest = null;
+let markerModeBadge = null;
 
 let nodeMarkersRoutes = {};
 let nodeMarkersGrid = {};
@@ -218,6 +219,37 @@ function switchPage(pageId) {
   }
 }
 
+const TRAVEL_MODE_CONFIG = {
+  walk: {
+    label: "Walk",
+    unit: "walk",
+    icon: "fa-person-walking",
+    pinClass: "mode-walk",
+    color: "#10b981",
+    weight: 5.5
+  },
+  bike: {
+    label: "Two-Wheeler",
+    unit: "ride",
+    icon: "fa-bicycle",
+    pinClass: "mode-bike",
+    color: "#06b6d4",
+    weight: 5.5
+  },
+  emergency: {
+    label: "Emergency",
+    unit: "transit",
+    icon: "fa-truck-medical",
+    pinClass: "mode-emergency",
+    color: "#38bdf8",
+    weight: 6.5
+  }
+};
+
+function getTravelModeConfig(mode) {
+  return TRAVEL_MODE_CONFIG[mode] || TRAVEL_MODE_CONFIG.walk;
+}
+
 /**
  * Weighted Dijkstra Route Computation via Backend Mumbai GraphML Engine
  */
@@ -228,18 +260,20 @@ async function calculateSafeRoute() {
   const startLng = routePoints.start.lng;
   const endLat = routePoints.end.lat;
   const endLng = routePoints.end.lng;
+  const modeCfg = getTravelModeConfig(travelMode);
 
   if (markerOrigin) mapRoutes.removeLayer(markerOrigin);
   if (markerDest) mapRoutes.removeLayer(markerDest);
+  if (markerModeBadge) mapRoutes.removeLayer(markerModeBadge);
 
   const originIcon = L.divIcon({
     className: "custom-div-icon",
-    html: `<div class="custom-pin origin" title="Start"><i class="fa-solid fa-person-walking"></i></div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14]
+    html: `<div class="custom-pin origin ${modeCfg.pinClass}" title="Start (${modeCfg.label})"><i class="fa-solid ${modeCfg.icon}"></i></div>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15]
   });
-  markerOrigin = L.marker([startLat, startLng], { icon: originIcon }).addTo(mapRoutes);
-  markerOrigin.bindPopup(`<b>Start Location:</b><br>${escapeHtml(routePoints.start.label)}`);
+  markerOrigin = L.marker([startLat, startLng], { icon: originIcon, zIndexOffset: 1000 }).addTo(mapRoutes);
+  markerOrigin.bindPopup(`<b>Start (${escapeHtml(modeCfg.label)}):</b><br>${escapeHtml(routePoints.start.label)}`);
 
   const destIcon = L.divIcon({
     className: "custom-div-icon",
@@ -247,7 +281,7 @@ async function calculateSafeRoute() {
     iconSize: [28, 28],
     iconAnchor: [14, 14]
   });
-  markerDest = L.marker([endLat, endLng], { icon: destIcon }).addTo(mapRoutes);
+  markerDest = L.marker([endLat, endLng], { icon: destIcon, zIndexOffset: 1000 }).addTo(mapRoutes);
   markerDest.bindPopup(`<b>Destination:</b><br>${escapeHtml(routePoints.end.label)}`);
 
   try {
@@ -274,9 +308,11 @@ function drawBackendRoutes(data) {
 
   const shortest = data.shortest_route;
   const safest = data.safest_route;
+  const modeCfg = getTravelModeConfig(safest?.travel_mode || travelMode);
 
   if (polylineDirect) mapRoutes.removeLayer(polylineDirect);
   if (polylineSafe) mapRoutes.removeLayer(polylineSafe);
+  if (markerModeBadge) mapRoutes.removeLayer(markerModeBadge);
 
   const directPts = (shortest?.coordinates || []).map((pt) => [pt[1], pt[0]]);
   const safePts = (safest?.coordinates || []).map((pt) => [pt[1], pt[0]]);
@@ -285,18 +321,38 @@ function drawBackendRoutes(data) {
     polylineDirect = L.polyline(directPts, {
       color: "#f59e0b",
       weight: 4,
-      opacity: 0.85,
+      opacity: 0.8,
       dashArray: "6, 6"
     }).addTo(mapRoutes);
   }
 
   if (safePts.length > 1) {
     polylineSafe = L.polyline(safePts, {
-      color: "#10b981",
-      weight: 5.5,
+      color: modeCfg.color,
+      weight: modeCfg.weight,
       opacity: 0.95
     }).addTo(mapRoutes);
+
+    const midPt = safePts[Math.floor(safePts.length / 2)];
+    const midIcon = L.divIcon({
+      className: "custom-div-icon",
+      html: `<div class="custom-pin route-mode-badge ${modeCfg.pinClass}" title="${modeCfg.label} Route"><i class="fa-solid ${modeCfg.icon}"></i></div>`,
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
+    });
+    markerModeBadge = L.marker(midPt, { icon: midIcon, zIndexOffset: 1000 }).addTo(mapRoutes);
+    markerModeBadge.bindPopup(`<b>${escapeHtml(modeCfg.label)} Corridor</b><br>${(safest.distance_m / 1000).toFixed(2)} km · ${safest.estimated_minutes} min`);
   }
+
+  const legendStrip = document.getElementById("legend-safe-strip");
+  const legendIcon = document.getElementById("legend-safe-icon");
+  const legendText = document.getElementById("legend-safe-text");
+  if (legendStrip) legendStrip.style.background = modeCfg.color;
+  if (legendIcon) {
+    legendIcon.className = `fa-solid ${modeCfg.icon}`;
+    legendIcon.style.color = modeCfg.color;
+  }
+  if (legendText) legendText.textContent = `Safest ${modeCfg.label} Route`;
 
   const allPts = safePts.concat(directPts);
   if (allPts.length > 0) {
@@ -326,7 +382,7 @@ function renderRouteCards(data) {
 
   const shortest = data.shortest_route || { distance_m: 0, estimated_minutes: 0, hazard_score: 0, roads: [] };
   const safest = data.safest_route || { distance_m: 0, estimated_minutes: 0, hazard_score: 0, roads: [], avoided_hazards: [] };
-  const modeText = travelMode === "bike" ? "ride" : travelMode === "emergency" ? "transit" : "walk";
+  const modeCfg = getTravelModeConfig(safest.travel_mode || travelMode);
 
   const avoidedCount = (safest.avoided_hazards || []).length;
   const safeRoads = (safest.roads || []).slice(0, 3).map(escapeHtml).join(" → ");
@@ -335,13 +391,13 @@ function renderRouteCards(data) {
   container.innerHTML = `
     <div class="route-card-web selected-safe" data-focus-route="safe">
       <div class="route-top-row">
-        <span class="route-title"><i class="fa-solid fa-shield-halved text-success"></i> ${escapeHtml(safest.name)}</span>
+        <span class="route-title"><i class="fa-solid ${modeCfg.icon}" style="color:${modeCfg.color};"></i> ${escapeHtml(safest.name)}</span>
         <span class="hazard-pill safe">Hazard: ${safest.hazard_score}</span>
       </div>
       <div class="route-stats-row">
         <span><b>${(safest.distance_m / 1000).toFixed(2)} km</b></span>
-        <span>${safest.estimated_minutes} min ${modeText}</span>
-        <span style="color:#10b981;"><i class="fa-solid fa-check"></i> ${avoidedCount} Hazard(s) Avoided</span>
+        <span>${safest.estimated_minutes} min ${modeCfg.unit}</span>
+        <span style="color:${modeCfg.color};"><i class="fa-solid fa-check"></i> ${avoidedCount} Hazard(s) Avoided</span>
       </div>
       <div class="route-explanation">
         ${safeRoads ? `Via: ${safeRoads}` : "Weighted Dijkstra path minimizing flood &amp; outage risk."}
@@ -355,7 +411,7 @@ function renderRouteCards(data) {
       </div>
       <div class="route-stats-row">
         <span><b>${(shortest.distance_m / 1000).toFixed(2)} km</b></span>
-        <span>${shortest.estimated_minutes} min ${modeText}</span>
+        <span>${shortest.estimated_minutes} min ${modeCfg.unit}</span>
         <span style="color:#f59e0b;"><i class="fa-solid fa-road"></i> Min Distance</span>
       </div>
       <div class="route-explanation">
@@ -367,8 +423,9 @@ function renderRouteCards(data) {
 
 function focusRoute(type) {
   if (!polylineSafe || !polylineDirect) return;
+  const modeCfg = getTravelModeConfig(travelMode);
   if (type === "safe") {
-    polylineSafe.setStyle({ color: "#10b981", weight: 6, opacity: 1.0 });
+    polylineSafe.setStyle({ color: modeCfg.color, weight: modeCfg.weight + 0.5, opacity: 1.0 });
     polylineDirect.setStyle({ color: "#64748b", weight: 2, opacity: 0.35 });
   } else {
     polylineDirect.setStyle({ color: "#f59e0b", weight: 5, opacity: 1.0 });
@@ -493,10 +550,14 @@ function applyPreset(startQuery, endQuery) {
   calculateSafeRoute();
 }
 
+let isFetchingWebData = false;
+
 /**
  * Live Polling Engine (2s interval for responsive Pending Audit countdowns)
  */
 async function fetchWebData() {
+  if (isFetchingWebData) return;
+  isFetchingWebData = true;
   try {
     const [nodesRes, latestRes, zonesRes, ticketsRes, impactRes] = await Promise.allSettled([
       fetch(`${API_BASE}/nodes`).then((r) => r.json()),
@@ -529,6 +590,8 @@ async function fetchWebData() {
     updateMapPins();
   } catch (err) {
     console.warn("Backend poll notice:", err);
+  } finally {
+    isFetchingWebData = false;
   }
 }
 
@@ -581,7 +644,7 @@ function updateMapPins() {
     const pinClass = isDrain ? (isIssue ? "drain warn" : "drain") : (isIssue ? "light off" : "light");
     const iconTag = isDrain ? (isIssue ? "fa-triangle-exclamation" : "fa-water") : (isIssue ? "fa-bolt-slash" : "fa-lightbulb");
 
-    const customIcon = L.divIcon({
+    const buildIcon = () => L.divIcon({
       className: "custom-div-icon",
       html: `<div class="custom-pin ${pinClass}" title="${escapeHtml(nid)}"><i class="fa-solid ${iconTag}"></i></div>`,
       iconSize: [26, 26],
@@ -590,21 +653,25 @@ function updateMapPins() {
 
     if (mapGrid) {
       if (!nodeMarkersGrid[nid]) {
-        const marker = L.marker([lat, lng], { icon: customIcon }).addTo(mapGrid);
+        const marker = L.marker([lat, lng], { icon: buildIcon() }).addTo(mapGrid);
+        marker._lastPinClass = pinClass;
         marker.on("click", () => openDrawer(node, currentLatest[nid] || {}));
         nodeMarkersGrid[nid] = marker;
-      } else {
-        nodeMarkersGrid[nid].setIcon(customIcon);
+      } else if (nodeMarkersGrid[nid]._lastPinClass !== pinClass) {
+        nodeMarkersGrid[nid].setIcon(buildIcon());
+        nodeMarkersGrid[nid]._lastPinClass = pinClass;
       }
     }
 
     if (mapRoutes) {
       if (!nodeMarkersRoutes[nid]) {
-        const marker = L.marker([lat, lng], { icon: customIcon }).addTo(mapRoutes);
+        const marker = L.marker([lat, lng], { icon: buildIcon() }).addTo(mapRoutes);
+        marker._lastPinClass = pinClass;
         marker.on("click", () => openDrawer(node, currentLatest[nid] || {}));
         nodeMarkersRoutes[nid] = marker;
-      } else {
-        nodeMarkersRoutes[nid].setIcon(customIcon);
+      } else if (nodeMarkersRoutes[nid]._lastPinClass !== pinClass) {
+        nodeMarkersRoutes[nid].setIcon(buildIcon());
+        nodeMarkersRoutes[nid]._lastPinClass = pinClass;
       }
     }
   });

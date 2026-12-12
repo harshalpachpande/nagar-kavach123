@@ -27,7 +27,7 @@ import sys
 import threading
 import time
 import uuid
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
@@ -597,6 +597,7 @@ _CSP_HEADER = (
 
 SECURITY_HEADERS = [
     ("Content-Security-Policy", _CSP_HEADER),
+    ("Cache-Control", "no-store"),
     ("X-Content-Type-Options", "nosniff"),
     ("X-Frame-Options", "DENY"),
     ("Referrer-Policy", "strict-origin-when-cross-origin"),
@@ -1162,7 +1163,7 @@ def main() -> None:
     sim_thread.start()
 
     server_address = ("", port)
-    httpd = HTTPServer(server_address, NagarKavachHandler)
+    httpd = ThreadingHTTPServer(server_address, NagarKavachHandler)
     print("\n=========================================================================")
     print(f"  NagarKavach (नगर कवच) — Civic Resilience Platform Live")
     print(f"  Local Dev: http://localhost:{port}  (Prod: port 80 via Nginx)")

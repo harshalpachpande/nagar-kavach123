@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_GRAPHML_PATH = os.path.join(BASE_DIR, "data", "mumbai_graph.graphml")
 DEFAULT_GEOM_PATH = os.path.join(BASE_DIR, "data", "edge_geometries.json")
+DEFAULT_MODE_ROUTES_PATH = os.path.join(BASE_DIR, "data", "mode_routes_cache.json")
 
 # Mumbai Metropolitan Region bounding box: Lat 18.89..19.32, Lon 72.77..72.99
 MUMBAI_BBOX = {
@@ -64,6 +65,27 @@ def build_mumbai_graph_with_osmnx(output_path: str = DEFAULT_GRAPHML_PATH) -> st
     return output_path
 
 
+# Road-type cost multipliers per travel mode so Walk, Two-Wheeler, and Emergency
+# pick genuinely appropriate Mumbai road corridors while still detouring around hazards.
+MODE_HIGHWAY_WEIGHTS: Dict[str, Dict[str, float]] = {
+    "walk": {
+        "secondary": 0.55,
+        "primary": 1.65,
+        "trunk": 3.8,   # Pedestrians stick to secondary/walkable corridors and avoid highways
+    },
+    "bike": {
+        "primary": 0.70,
+        "secondary": 1.75,
+        "trunk": 2.9,   # Two-wheelers favor primary arterial roads (LBS Marg, Agra Rd, JVLR)
+    },
+    "emergency": {
+        "trunk": 0.32,     # Emergency vehicles prioritize Eastern/Western Express Highways & flyovers
+        "primary": 1.35,
+        "secondary": 2.8,  # Avoids narrow local lanes when trunk/primary corridors exist
+    },
+}
+
+
 class MumbaiRoadGraph:
     """In-memory weighted directed graph parsed from GraphML."""
 
@@ -71,20 +93,31 @@ class MumbaiRoadGraph:
         self,
         graphml_path: str = DEFAULT_GRAPHML_PATH,
         geom_path: str = DEFAULT_GEOM_PATH,
+        mode_routes_path: str = DEFAULT_MODE_ROUTES_PATH,
     ):
         self.graphml_path = graphml_path
         self.geom_path = geom_path
+        self.mode_routes_path = mode_routes_path
         self.nodes: Dict[str, Dict[str, Any]] = {}
         self.adj: Dict[str, List[Dict[str, Any]]] = {}
         self.edges: List[Dict[str, Any]] = []
         self.edge_geometries: Dict[str, List[List[float]]] = {}
+        self.mode_routes_cache: Dict[str, Dict[str, Any]] = {}
+        self._live_osm_cache_lock = threading.Lock()
+        self._live_osm_cache: Dict[str, Tuple[float, List[List[float]]]] = {}
         self._load_graphml(graphml_path)
         self._load_geometries(geom_path)
+        self._load_mode_routes(mode_routes_path)
 
     def _load_geometries(self, path: str) -> None:
         if os.path.exists(path):
             with open(path, "r", encoding="utf-8") as f:
                 self.edge_geometries = json.load(f)
+
+    def _load_mode_routes(self, path: str) -> None:
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
+                self.mode_routes_cache = json.load(f)
 
     def _load_graphml(self, path: str) -> None:
         if not os.path.exists(path):
@@ -306,6 +339,7 @@ class MumbaiRoadGraph:
 
         # Mode sensitivity: safest uses full penalty (999 forces detour), shortest uses minimal penalty
         hazard_multiplier = 1.0 if mode == "safest" else 0.0005
+        hw_weights = MODE_HIGHWAY_WEIGHTS.get(travel_mode, MODE_HIGHWAY_WEIGHTS["walk"])
 
         dist_cost: Dict[str, float] = {src: 0.0}
         prev_edge: Dict[str, Dict[str, Any]] = {}
@@ -325,10 +359,11 @@ class MumbaiRoadGraph:
                 if v in visited:
                     continue
                 pen = edge_penalties.get((u, v), 0.0)
+                hw_mult = hw_weights.get(edge.get("highway", "secondary"), 1.0)
                 if mode == "safest":
-                    weight = edge["length"] * (1.0 + hazard_multiplier * pen)
+                    weight = edge["length"] * hw_mult * (1.0 + hazard_multiplier * pen)
                 else:
-                    # Shortest corridor prefers shortest physical distance
+                    # Shortest corridor minimizes physical road distance
                     weight = edge["length"] * (1.0 + hazard_multiplier * min(pen, 5.0))
                 cand = cur_w + weight
                 if cand < dist_cost.get(v, float("inf")):
@@ -411,19 +446,123 @@ class MumbaiRoadGraph:
                         if r not in traversed_hazards and r not in avoided_hazards:
                             avoided_hazards.append(r)
 
+        # Snap to clean continuous OSM road geometry (pedestrian footpaths for Walk without U-turns,
+        # two-wheeler streets for Bike, expressways for Emergency), preserving Dijkstra detours.
+        node_ids = [src] + [e["v"] for e in path_edges]
+        snapped = self._snap_continuous_route(
+            start_lat=start_lat,
+            start_lon=start_lon,
+            dest_lat=dest_lat,
+            dest_lon=dest_lon,
+            node_ids=node_ids,
+            mode=mode,
+            travel_mode=travel_mode,
+            detour_active=bool(avoided_hazards),
+        )
+        if snapped is not None:
+            snap_dist, snap_coords = snapped
+            if len(snap_coords) >= 2:
+                coords = snap_coords
+                total_dist_int = max(350, int(round(snap_dist)))
+                est_minutes = max(3, int(round(total_dist_int / speed_m_per_min)))
+
+        mode_titles = {
+            "walk": "Safest Walk Route",
+            "bike": "Safest Two-Wheeler Route",
+            "emergency": "Emergency Priority Corridor",
+        }
         return {
-            "name": "Safest Kavach Corridor (Dijkstra)" if mode == "safest" else "Shortest Direct Road Path (Dijkstra)",
+            "name": f"{mode_titles.get(travel_mode, 'Safest Kavach Route')} (Dijkstra)" if mode == "safest" else "Shortest Direct Road Path (Dijkstra)",
             "mode": mode,
+            "travel_mode": travel_mode,
             "distance_m": total_dist_int,
             "estimated_minutes": est_minutes,
             "hazard_score": hazard_score,
             "risk_band": risk_band,
             "coordinates": coords,
-            "node_ids": [src] + [e["v"] for e in path_edges],
+            "node_ids": node_ids,
             "roads": roads[:8],
             "hazards_encountered": traversed_hazards,
             "avoided_hazards": avoided_hazards,
         }
+
+    def _snap_continuous_route(
+        self,
+        start_lat: float,
+        start_lon: float,
+        dest_lat: float,
+        dest_lon: float,
+        node_ids: List[str],
+        mode: str,
+        travel_mode: str,
+        detour_active: bool,
+    ) -> Optional[Tuple[float, List[List[float]]]]:
+        """Returns clean road-snapped (distance_m, coords) using continuous OSM routing."""
+        profile_key = travel_mode if mode == "safest" else "emergency"
+        waypoints: List[Tuple[float, float]] = [(start_lat, start_lon)]
+
+        if detour_active and mode == "safest" and len(node_ids) >= 3:
+            # Pick a single mid-corridor detour anchor node on the safe alternate road
+            # so OSRM detours cleanly around the blocked road without pin U-turn loops.
+            mid_candidates = node_ids[1:-1]
+            anchor_id = max(
+                mid_candidates,
+                key=lambda nid: self._point_to_seg_coords_m(
+                    self.nodes[nid]["lat"],
+                    self.nodes[nid]["lon"],
+                    start_lat,
+                    start_lon,
+                    dest_lat,
+                    dest_lon,
+                ),
+            )
+            anchor = self.nodes[anchor_id]
+            waypoints.append((anchor["lat"], anchor["lon"]))
+
+        waypoints.append((dest_lat, dest_lon))
+
+        # 1. Static preset cache (instant, works offline)
+        if len(waypoints) == 2:
+            pair_key = f"{start_lat:.4f},{start_lon:.4f}->{dest_lat:.4f},{dest_lon:.4f}"
+            cached_pair = self.mode_routes_cache.get(pair_key, {})
+            if profile_key in cached_pair:
+                entry = cached_pair[profile_key]
+                return float(entry["distance_m"]), entry["coordinates"]
+
+        # 2. In-memory live cache
+        wp_str = ";".join(f"{lon:.5f},{lat:.5f}" for lat, lon in waypoints)
+        cache_key = f"{profile_key}:{wp_str}"
+        with self._live_osm_cache_lock:
+            if cache_key in self._live_osm_cache:
+                return self._live_osm_cache[cache_key]
+
+        # 3. Live continuous OSM routing (routed-foot eliminates car U-turns for walking)
+        svc_map = {
+            "walk": ("routed-foot", "foot"),
+            "bike": ("routed-bike", "driving"),
+            "emergency": ("routed-car", "driving"),
+        }
+        folder, prof = svc_map.get(profile_key, ("routed-foot", "foot"))
+        url = (
+            f"https://routing.openstreetmap.de/{folder}/route/v1/{prof}/{wp_str}"
+            "?overview=full&geometries=geojson&alternatives=true&continue_straight=true"
+        )
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "NagarKavach/1.0"})
+            with urllib.request.urlopen(req, timeout=1.8) as resp:
+                routes = json.loads(resp.read().decode("utf-8")).get("routes") or []
+            if not routes:
+                return None
+            chosen = routes[0]
+            if profile_key == "bike" and len(routes) > 1:
+                # Prefer distinct two-wheeler corridor if alternative exists
+                chosen = routes[1] if len(routes[1]["geometry"]["coordinates"]) >= 10 else routes[0]
+            result = (round(float(chosen["distance"]), 1), chosen["geometry"]["coordinates"])
+            with self._live_osm_cache_lock:
+                self._live_osm_cache[cache_key] = result
+            return result
+        except Exception:
+            return None
 
 
 import time

@@ -153,13 +153,37 @@ def test_hmac_chain_and_tamper():
 def test_dijkstra_detour():
     with local_server.DB_LOCK:
         local_server.DB["tickets"].clear()
+        local_server.DB["alerts"].clear()
         local_server.DB["scenario_active"].clear()
+        for n in local_server.DB["nodes"]:
+            n["consecutive_blockage_hits"] = 0
+        local_server.DB["readings"] = {n["node_id"]: [] for n in local_server.DB["nodes"]}
     local_server.step_simulation(evaluate_zones=True)
 
     payload = {"start_lat": 19.1860, "start_lon": 72.9759, "dest_lat": 19.1245, "dest_lon": 72.9050}
-    st, _, b0 = call_wsgi("POST", "/routes", payload)
-    assert st == 200
-    r0 = json.loads(b0)["safest_route"]["node_ids"]
+
+    # Walk vs Two-Wheeler vs Emergency must select distinct road corridors across all Mumbai presets
+    for label, s, e in [
+        ("Thane -> Majiwada", (19.1860, 72.9759), (19.2183, 72.9781)),
+        ("Thane -> IIT", (19.1860, 72.9759), (19.1245, 72.9050)),
+        ("Kanjurmarg -> IIT", (19.1307, 72.9298), (19.1245, 72.9050)),
+        ("Hiranandani -> Vikhroli", (19.1189, 72.9124), (19.1110, 72.9290)),
+        ("Thane -> Mulund Naka", (19.1860, 72.9759), (19.1745, 72.9620)),
+        ("Ghatkopar -> BKC", (19.0863, 72.9081), (19.0664, 72.8687)),
+        ("Andheri -> Powai", (19.1197, 72.8464), (19.1245, 72.9050)),
+        ("Dadar -> BKC", (19.0178, 72.8478), (19.0664, 72.8687)),
+    ]:
+        p_test = {"start_lat": s[0], "start_lon": s[1], "dest_lat": e[0], "dest_lon": e[1]}
+        m_paths = {}
+        for tm in ("walk", "bike", "emergency"):
+            st_m, _, bm = call_wsgi("POST", "/routes", {**p_test, "travel_mode": tm})
+            assert st_m == 200
+            dm = json.loads(bm)
+            assert len(dm["safest_route"]["coordinates"]) >= 20, f"{label} {tm} must use street-snapped coordinates"
+            m_paths[tm] = tuple(dm["safest_route"]["node_ids"])
+        assert len(set(m_paths.values())) == 3, f"{label} expected 3 distinct routes, got {m_paths}"
+        if label == "Thane -> IIT":
+            r0 = list(m_paths["walk"])
 
     # Block LBS Marg drains DR-010 and DR-011
     call_wsgi("POST", "/scenario", {"node": "DR-010", "scenario": "blocked"})
@@ -169,7 +193,8 @@ def test_dijkstra_detour():
     d1 = json.loads(b1)
     assert d1["safest_route"]["node_ids"] != r0, "Safest route must detour when drains are blocked"
     assert d1["safest_route"]["node_ids"] != d1["shortest_route"]["node_ids"]
-    print("[PASS] Dijkstra road graph detour on blocked drain")
+    assert len(d1["safest_route"]["coordinates"]) > 100, "Route must use street-snapped road coordinates"
+    print("[PASS] Dijkstra road graph detour & distinct Walk/Bike/Emergency road routes")
 
 
 def test_computed_impact():
